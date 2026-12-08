@@ -130,6 +130,27 @@ def check_tutorial(errors: list[str]) -> dict[Path, TutorialParser]:
                 errors.append(f"{path.name}: external asset dependency {asset}")
             else:
                 check_link(path, asset, pages, errors)
+
+    def resolved_sidebar(page_path: Path, parser: TutorialParser) -> list[tuple[str, Path, str]]:
+        items: list[tuple[str, Path, str]] = []
+        for chapter, href in parser.chapter_links:
+            parts = urlsplit(href)
+            target = (page_path.parent / unquote(parts.path)).resolve() if parts.path else page_path.resolve()
+            items.append((chapter, target, unquote(parts.fragment)))
+        return items
+
+    zh_toc = (ROOT / "docs/tutorial.html").resolve()
+    en_toc = (ROOT / "docs/en/tutorial.html").resolve()
+    zh_expected = resolved_sidebar(zh_toc, pages[zh_toc]) if zh_toc in pages else []
+    en_expected = resolved_sidebar(en_toc, pages[en_toc]) if en_toc in pages else []
+    for path, parser in pages.items():
+        if not parser.chapter_links:
+            continue
+        is_en = path.is_relative_to((ROOT / "docs/en").resolve())
+        expected = en_expected if is_en else zh_expected
+        if expected and resolved_sidebar(path, parser) != expected:
+            errors.append(f"{path.relative_to(ROOT)}: sidebar chapters differ from tutorial.html")
+
     diagrams = sorted((ROOT / "docs/assets/diagrams").glob("*.svg"))
     for path in diagrams:
         check_svg(path, errors)

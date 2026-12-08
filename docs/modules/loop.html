@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../assets/tutorial.css">
 <script src="../assets/tutorial.js" defer></script>
 </head><body>
-<div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>从零实现与扩展 Agent / Harness</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">逐步建成什么样的系统</a><div class="nav-group-title">一、学习主线</div><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a><div class="nav-group-title">二、Harness 核心模块</div><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：让不同用户入口共用执行流程</a><a class="chapter-link" href="#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="tools.html#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶扩展模块</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、外部资源</div><a class="chapter-link" href="../tutorial.html#external-resources" data-chapter="external-resources">模型服务、工作区与外部系统</a><div class="nav-group-title">五、架构与验证</div><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a></nav></div></details></aside>
+<div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>通用 Agent / Harness 架构与实现</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview" data-chapter="overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">系统模块全景</a><a class="chapter-link" href="../en/tutorial.html#overview">🌐 English Version</a><div class="nav-group-title">一、Harness 核心模块</div><a class="chapter-link" href="#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="tools.html#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：用户交互入口与实时通信协议</a><div class="nav-group-title">二、可靠性与工程质量</div><a class="chapter-link" href="recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶能力与扩展</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、前沿探索与架构参考</div><a class="chapter-link" href="../reference/super-agent-design.html#super-agent-design" data-chapter="super-agent-design">Super-agent 设计探索：迈向更自主的 Agent 系统</a><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a><details class="nav-legacy-details"><summary>📁 实践演进档案（阶段 0–8）</summary><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a></details></nav></div></details></aside>
 <main class="content"><div class="reading"><p class="reading-rule"><a href="../tutorial.html#overview">← 教程总目录</a> · <a href="../en/modules/loop.html#module-loop">English</a></p><article class="chapter" id="module-loop"><header class="chapter-header"><span class="kind">模块原理与方案</span><h2>Loop / Runner：控制一次任务怎样继续和停止</h2></header><section class="lesson-section" id="module-loop-p1-panel-A"><h3>1. 问题起点：如何控制一次任务何时继续、何时停止？</h3><div class="lesson-body"><div class="am-md"><p>当用户提交一个需要多步操作的任务时，程序需要一个有明确停止条件的状态机来驱动整个过程。这就是 <strong>Loop / Runner</strong> 的核心职责：</p><ul><li><strong>构造输入并请求模型</strong>：收集系统指令、可用历史、当前消息与工具定义，调用模型接口。</li><li><strong>判断是否继续循环</strong>：若模型提出工具调用，则交由工具系统执行，保存真实回执后发起下一轮模型请求；若模型直接返回有效回答，则结束循环并返回结果。</li><li><strong>强制守住预算与错误边界</strong>：在每一步检查请求步数上限（<code>max_steps</code>）、模型异常或取消信号，防止死循环或带病继续。</li></ul>
 <p><strong>Loop：继续、停止与受控修复流程</strong>（通用控制模式 · 当前尚未接入自动验收修复）</p>
 </div>
@@ -74,12 +74,67 @@
 <p><strong>过程内检查</strong>让某些动作完成后立即检查当前步骤必须满足的条件，例如写入配置后解析 Schema。它可以更早发现问题，但局部通过不等于最终目标通过。三种检查可以组合，检查对象和时刻要记录清楚。</p>
 </div></div>
 </section>
-<section class="lesson-section" id="module-loop-p1-panel-F"><h3>6. 停止判定、无进展检测与崩溃恢复状态机</h3><div class="lesson-body"><div class="am-md">
+<section class="lesson-section" id="module-loop-p1-panel-F"><h3>6. 停止判定、运行中插队与崩溃恢复状态机</h3><div class="lesson-body"><div class="am-md">
 <h4>A. 停止原因分流与无进展检测</h4>
 <p>建议区分普通工具失败、模型错误、预算耗尽、取消、状态损坏和验收失败。普通工具失败可以作为结果交回模型纠正；状态损坏则应由程序停止，而不是让模型猜测下一条数据库操作。</p>
 <p>重复调用不总是错误：轮询外部任务可能连续读取同一资源。无进展判断应综合工具、规范化参数、结果摘要、外部版本和重复次数，配合等待间隔；只比较参数容易误伤正常等待。对长期等待，更合适的做法是保存等待条件并释放执行者，参见<a href="orchestration.html#module-orchestration">编排</a>。</p>
 
-<h4>B. 异常崩溃后的 Runner 恢复状态机（Crash Resumption）</h4>
+<h4 id="module-loop-steering">B. 运行中插队与追问队列（Steering vs Follow-up）</h4>
+<p>在交互式 Agent 中，用户不必等整轮多步任务全部跑完才开口。考虑以下典型场景：</p>
+<ul>
+<li><strong>模型</strong>：在一轮中连续提出 3 个工具调用——<code>read_file("a.py")</code>、<code>write_file("b.py", ...)</code>、<code>run_tests()</code>。</li>
+<li><em>（系统动作：刚执行完第 1 步 <code>read_file("a.py")</code>，界面已将进度推送给用户）</em></li>
+<li><strong>用户</strong>：看到进度后立刻发来新消息：“先别改 <code>b.py</code> 了，改成排查 <code>c.py</code> 的异常。”</li>
+</ul>
+<p>此时 Runner 需要在循环内部清晰区分<strong>立即插队（Steering）</strong>与<strong>排入下轮（Follow-up）</strong>两种队列机制（入口层协议见 <a href="interfaces.html#module-interfaces-steering">Interfaces 场景四</a>）：</p>
+<ul>
+<li><strong>立即插队（Steering Queue，步骤间隙切入）</strong>：
+  <ol>
+    <li><strong>检查时机</strong>：Runner 每执行完当前单步模型调用或单个工具调用后，先检查 <code>steering_queue</code> 是否非空（正在执行不可强杀的原子写操作时，先等该单步完成；可中断工具则触发取消，详见 <a href="tools.html#module-tools-cancellation">Tools 取消传播</a>）。</li>
+    <li><strong>跳过剩余工具并补齐合成回执（协议铁律）</strong>：若本轮 <code>assistant</code> 消息提出了 <code>[c1, c2, c3]</code>，当前仅执行了 <code>c1</code>，Runner 绝不能直接丢弃 <code>c2</code>、<code>c3</code> 就拼入用户新消息——绝大多数模型 API 要求每条 <code>ToolCall</code> 必须配对一条带相同 <code>call_id</code> 的 <code>ToolResult</code>，否则直接报协议错误。Runner 必须为被跳过的 <code>c2</code>、<code>c3</code> 生成明确的合成回执（如 <code>ToolResult(call_id=c2, is_error=True, content="Skipped due to user steering")</code>）写入历史。</li>
+    <li><strong>注入新指令继续推理</strong>：将 <code>steering_queue</code> 中的用户消息追加到当前 Turn 上下文，继续沿用本次任务剩余的 <code>max_steps</code> 与 Token 预算，立即发起下一轮模型请求。</li>
+  </ol>
+</li>
+<li><strong>排入下轮（Follow-up Queue，自然闭环后衔接）</strong>：
+  <ol>
+    <li><strong>检查时机</strong>：用户提交的是不打断当前收尾的补充需求，消息暂存在 <code>follow_up_queue</code>，不干预当前工具批次执行。</li>
+    <li><strong>闭环后自动续跑</strong>：当模型不再调用工具、本轮 Turn 完整落盘即将退出时，Runner 检查 <code>follow_up_queue</code>；若非空，则自动消费消息并携带完整最新历史开启新一轮 Loop。</li>
+  </ol>
+</li>
+</ul>
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>运行中用户操作</th>
+<th>作用时机</th>
+<th>对同批未执行工具的处理</th>
+<th>对当前任务预算与会话的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>立即插队（Steering）</strong></td>
+<td>当前单步模型或工具结束后立刻切入</td>
+<td>跳过剩余未派发工具，<strong>补齐合成 <code>ToolResult</code> 保持协议配对</strong></td>
+<td>仍在当前 Run 内继续推理，共享原 <code>max_steps</code> 与预算</td>
+</tr>
+<tr>
+<td><strong>排入下轮（Follow-up）</strong></td>
+<td>等当前完整 Turn 正常闭环后触发</td>
+<td>不打断，全部按原计划执行完</td>
+<td>开启新一轮 Turn，携带完整已落盘历史重新分配预算</td>
+</tr>
+<tr>
+<td><strong>紧急停止（Abort）</strong></td>
+<td>沿全链路传播取消信号并退出循环</td>
+<td>取消未派发工具并补齐取消回执；原子写操作安全收尾</td>
+<td>终止当前 Run，记录 <code>cancelled</code> 终态与已产生副作用</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>开源实现对照</strong>：精简 Coding Harness <strong>pi</strong>（<code>agent-loop.ts</code>）即采用这套双队列骨架——在每次工具执行间隙轮询 <code>steering</code> 队列（命中即跳过同批剩余工具并补回执），在循环即将自然退出前检查 <code>followUp</code> 队列决定是否拉起下一轮推理。</p>
+
+<h4>C. 异常崩溃后的 Runner 恢复状态机（Crash Resumption）</h4>
 <p>在生产级长任务或自动化代理中，进程可能因断网、OOM 或宿主机重启在任意步骤中途夭折。当通过恢复入口重启任务时，Runner 不能盲目从头重新发起模型请求，而必须遵循<strong>基于检查点的受控恢复状态机</strong>（具体存储机制详见 <a href="recovery.html#module-recovery">Recovery 模块原理</a> 与 <a href="state.html#session-loop">State 模块中断安全恢复</a>）：</p>
 <ol>
 <li><strong>加载中断点上下文</strong>：Runner 从 State 模块读取未结束任务的最新检查点（Checkpoint）与未闭合的工具调用 ID（Invocation ID）。</li>
@@ -94,11 +149,11 @@
 </ol>
 </div></div>
 </section>
-<section class="lesson-section" id="module-loop-p1-panel-G"><h3>7. 本项目当前选择与未实现范围</h3><div class="lesson-body"><div class="am-md"><ul><li><strong>本项目当前选择</strong>：采用 <strong>单 Runner 自主工具循环</strong>（默认每次任务最多请求模型 4 次）。Runner 读取同一会话已完成历史，拼接本次提问与工具声明构造 <code>ModelRequest</code>，在模型无工具调用且返回非空回答时结束；遇到拒答、截断、空回答、模型报错或步数耗尽时立即报错停止（详见<a href="../stages/stage-1.html#stage-1">阶段 1</a>与<a href="../stages/stage-3.html#stage-3">阶段 3</a>）。</li><li><strong>尚未实现（按需扩展）</strong>：循环内结构化计划、独立规划器／执行器、显式 Graph 状态机、死循环无进展检测、检查后自动修复与用户取消协议。</li></ul></div></div></section>
+<section class="lesson-section" id="module-loop-p1-panel-G"><h3>7. 本项目当前选择与未实现范围</h3><div class="lesson-body"><div class="am-md"><ul><li><strong>本项目当前选择</strong>：采用 <strong>单 Runner 自主工具循环</strong>（默认每次任务最多请求模型 4 次）。Runner 读取同一会话已完成历史，拼接本次提问与工具声明构造 <code>ModelRequest</code>，在模型无工具调用且返回非空回答时结束；遇到拒答、截断、空回答、模型报错或步数耗尽时立即报错停止（详见<a href="../stages/stage-1.html#stage-1">阶段 1</a>与<a href="../stages/stage-3.html#stage-3">阶段 3</a>）。</li><li><strong>尚未实现（按需扩展）</strong>：循环内结构化计划、独立规划器／执行器、显式 Graph 状态机、死循环无进展检测、检查后自动修复、用户取消协议与运行中插队队列（Steering / Follow-up）。</li></ul></div></div></section>
 <section class="lesson-section" id="module-loop-p2-panel-A"><h3>8. 后续练习与期望达到的效果</h3><div class="lesson-body"><div class="am-md"><p>后续若引入“结果检查 + 受限自动修复”闭环，可在终止后运行确定性检查器，失败时允许模型在原任务剩余预算与权限内进行一次修复。</p>
 <p><strong>期望达到的效果：</strong></p>
 <ul><li><strong>预算共享不超支</strong>：自动修复过程与初始执行共用同一个总步数上限、时间限制与 Policy 权限，绝不通过无限新建子循环绕过预算。</li><li><strong>完整保留失败轨迹</strong>：初次生成结果、检查器报错证据、修复工具调用与最终结论全部按顺序写入会话记录。</li><li><strong>客观判定通过状态</strong>：最终是否合格完全由检查器结果决定，绝不因模型声称“已修好”就跳过或覆盖检查结论。</li></ul>
 </div></div>
-</section><nav class="chapter-nav" aria-label="章节导航"><a href="interfaces.html#module-interfaces">← Interfaces：让不同用户入口共用执行流程</a><a href="model.html#module-model">Model：适配模型服务与通信协议 →</a></nav></article><footer class="footer"><p>直接维护本页 HTML；通用原理与阶段实践通过链接关联。</p></footer></div></main></div>
+</section><nav class="chapter-nav" aria-label="章节导航"><a href="../tutorial.html#system-map">← 系统模块全景</a><a href="model.html#module-model">Model：适配模型服务与通信协议 →</a></nav></article><footer class="footer"><p>直接维护本页 HTML；通用原理与阶段实践通过链接关联。</p></footer></div></main></div>
 <dialog id="diagram-view" aria-labelledby="diagram-title"><div class="dialog-bar"><span id="diagram-title">图示</span><div><button id="diagram-size" type="button">原始尺寸</button><button id="diagram-close" type="button">关闭</button></div></div><div id="diagram-canvas" class="diagram-canvas"></div></dialog>
 </body></html>

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 960 510" role="img" aria-labelledby="if-proto-title if-proto-desc">
+  <title id="if-proto-title">实时传输方案对比：POST + SSE + 控制端点 vs WebSocket 全双工</title>
+  <desc id="if-proto-desc">左右对比两种主流 Agent 实时交互协议：左侧为 HTTP POST 启动、SSE 单向推流加独立控制端点；右侧为单条 WebSocket 持久长连接上的全双工帧交互。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; rx: 8px; }
+    .panel-head-sse { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; rx: 6px; }
+    .panel-head-ws { fill: #faf5ff; stroke: #e9d5ff; stroke-width: 1; rx: 6px; }
+    .panel-title-sse { font-size: 13.5px; font-weight: 700; fill: #1e40af; }
+    .panel-title-ws { font-size: 13.5px; font-weight: 700; fill: #6b21a8; }
+    .panel-sub { font-size: 11px; fill: #475569; }
+    .actor { fill: #ffffff; stroke: #64748b; stroke-width: 1.3; rx: 5px; }
+    .actor-text { font-size: 12px; font-weight: 650; fill: #0f172a; }
+    .lifeline { stroke: #cbd5e1; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .edge-up { fill: none; stroke: #2563eb; stroke-width: 1.5; }
+    .edge-down { fill: none; stroke: #059669; stroke-width: 1.5; stroke-dasharray: 5 3; }
+    .edge-ctrl { fill: none; stroke: #d97706; stroke-width: 1.5; }
+    .edge-ws { fill: none; stroke: #7c3aed; stroke-width: 1.5; }
+    .msg-label { font-size: 11px; fill: #1e293b; font-weight: 500; }
+    .msg-mono { font-size: 10.5px; fill: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .step-badge { fill: #e2e8f0; rx: 8px; }
+    .step-text { font-size: 10px; font-weight: 700; fill: #334155; }
+    .note-box { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 5px; }
+    .note-title { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+    .note-body { font-size: 11px; fill: #475569; }
+    .divider { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 3 3; }
+  </style>
+  <defs>
+    <marker id="proto-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="proto-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#059669"/>
+    </marker>
+    <marker id="proto-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="proto-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- 左栏：POST + SSE + 控制端点 -->
+  <rect class="panel" x="18" y="16" width="454" height="478"/>
+  <rect class="panel-head-sse" x="28" y="26" width="434" height="44"/>
+  <text class="panel-title-sse" x="245" y="45" text-anchor="middle">方案 2：HTTP POST + SSE 推流 + 独立控制端点</text>
+  <text class="panel-sub" x="245" y="62" text-anchor="middle">Web 生产默认首选 · 代理友好 · 天然支持 Last-Event-ID 续传</text>
+
+  <!-- 左侧参与者 -->
+  <rect class="actor" x="48" y="84" width="110" height="32"/>
+  <text class="actor-text" x="103" y="104" text-anchor="middle">客户端</text>
+  <line class="lifeline" x1="103" y1="116" x2="103" y2="412"/>
+
+  <rect class="actor" x="330" y="84" width="114" height="32"/>
+  <text class="actor-text" x="387" y="104" text-anchor="middle">Agent 服务端</text>
+  <line class="lifeline" x1="387" y1="116" x2="387" y2="412"/>
+
+  <!-- 1. POST /runs -->
+  <text class="msg-mono" x="245" y="138" text-anchor="middle">POST /runs (client_request_id)</text>
+  <path class="edge-up" d="M103 145 H384" marker-end="url(#proto-arrow-blue)"/>
+  <text class="msg-mono" x="245" y="168" text-anchor="middle">202 Accepted { run_id }</text>
+  <path class="edge-down" d="M387 175 H106" marker-end="url(#proto-arrow-green)"/>
+
+  <!-- 2. GET SSE -->
+  <text class="msg-mono" x="245" y="202" text-anchor="middle">GET /runs/{id}/events (SSE 长连接)</text>
+  <path class="edge-up" d="M103 209 H384" marker-end="url(#proto-arrow-blue)"/>
+  <text class="msg-label" x="245" y="232" text-anchor="middle">持续单向推流：model_delta / tool_call_started</text>
+  <path class="edge-down" d="M387 239 H106" marker-end="url(#proto-arrow-green)"/>
+
+  <!-- 3. 审批挂起与独立 POST -->
+  <text class="msg-label" x="245" y="266" text-anchor="middle">SSE 推送 approval_required（挂起等待）</text>
+  <path class="edge-down" d="M387 273 H106" marker-end="url(#proto-arrow-green)"/>
+  <text class="msg-mono" x="245" y="300" text-anchor="middle">POST /runs/{id}/actions (审批 / 插队 / 取消)</text>
+  <path class="edge-ctrl" d="M103 307 H384" marker-end="url(#proto-arrow-amber)"/>
+
+  <!-- 4. 续传与结束 -->
+  <line class="divider" x1="38" y1="328" x2="452" y2="328"/>
+  <text class="msg-mono" x="245" y="348" text-anchor="middle">断线重连：Header Last-Event-ID: 42</text>
+  <path class="edge-up" d="M103 355 H384" marker-end="url(#proto-arrow-blue)"/>
+  <text class="msg-label" x="245" y="382" text-anchor="middle">补齐漏帧后推送 run_completed / run_cancelled</text>
+  <path class="edge-down" d="M387 389 H106" marker-end="url(#proto-arrow-green)"/>
+
+  <!-- 左侧底部要点 -->
+  <rect class="note-box" x="28" y="422" width="434" height="60"/>
+  <text class="note-title" x="40" y="440">工程权衡</text>
+  <text class="note-body" x="40" y="458">✓ 无状态 HTTP 易于负载均衡、鉴权与穿透企业代理/防火墙</text>
+  <text class="note-body" x="40" y="474">△ 审批、打断等低频动作通过独立 POST 发送，控制与推流通道分离</text>
+
+  <!-- 右栏：WebSocket 全双工 -->
+  <rect class="panel" x="488" y="16" width="454" height="478"/>
+  <rect class="panel-head-ws" x="498" y="26" width="434" height="44"/>
+  <text class="panel-title-ws" x="715" y="45" text-anchor="middle">方案 3：WebSocket 单通道全双工长连接</text>
+  <text class="panel-sub" x="715" y="62" text-anchor="middle">适合高频双向交互 · IDE / 语音 / 多人协同会话首选</text>
+
+  <!-- 右侧参与者 -->
+  <rect class="actor" x="518" y="84" width="110" height="32"/>
+  <text class="actor-text" x="573" y="104" text-anchor="middle">客户端</text>
+  <line class="lifeline" x1="573" y1="116" x2="573" y2="412"/>
+
+  <rect class="actor" x="800" y="84" width="114" height="32"/>
+  <text class="actor-text" x="857" y="104" text-anchor="middle">WS 协议网关</text>
+  <line class="lifeline" x1="857" y1="116" x2="857" y2="412"/>
+
+  <!-- 1. WS 握手 -->
+  <text class="msg-mono" x="715" y="138" text-anchor="middle">WS Upgrade /ws (一次握手建立持久通道)</text>
+  <path class="edge-ws" d="M573 145 H854" marker-end="url(#proto-arrow-purple)"/>
+  <text class="msg-mono" x="715" y="168" text-anchor="middle">上行帧 { type: "run_submit", ... }</text>
+  <path class="edge-up" d="M573 175 H854" marker-end="url(#proto-arrow-blue)"/>
+
+  <!-- 2. 推流 -->
+  <text class="msg-label" x="715" y="206" text-anchor="middle">同连接实时下发：model_delta / tool_call_started</text>
+  <path class="edge-down" d="M857 213 H576" marker-end="url(#proto-arrow-green)"/>
+
+  <!-- 3. 同连接审批/插队/打断 -->
+  <text class="msg-label" x="715" y="248" text-anchor="middle">下行帧 { type: "approval_required", action_id }</text>
+  <path class="edge-down" d="M857 255 H576" marker-end="url(#proto-arrow-green)"/>
+  <text class="msg-label" x="715" y="286" text-anchor="middle">同连接即时上行：approval_response / steer_run / abort_run</text>
+  <path class="edge-ctrl" d="M573 293 H854" marker-end="url(#proto-arrow-amber)"/>
+
+  <!-- 4. 重连游标 -->
+  <line class="divider" x1="508" y1="322" x2="922" y2="322"/>
+  <text class="msg-mono" x="715" y="344" text-anchor="middle">重连首帧 { type: "resume_stream", after_event_id: 42 }</text>
+  <path class="edge-ws" d="M573 351 H854" marker-end="url(#proto-arrow-purple)"/>
+  <text class="msg-label" x="715" y="382" text-anchor="middle">回放漏帧后无缝切回实时推流，直至终态帧</text>
+  <path class="edge-down" d="M857 389 H576" marker-end="url(#proto-arrow-green)"/>
+
+  <!-- 右侧底部要点 -->
+  <rect class="note-box" x="498" y="422" width="434" height="60"/>
+  <text class="note-title" x="510" y="440">工程权衡</text>
+  <text class="note-body" x="510" y="458">✓ 上下行复用同一连接，毫秒级信令延迟，协议帧结构高度统一</text>
+  <text class="note-body" x="510" y="474">△ 需自建心跳保活、断线重连状态机与有状态连接路由（Pub/Sub）</text>
+</svg>

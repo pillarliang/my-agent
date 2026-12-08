@@ -183,7 +183,7 @@
   <g transform="translate(35, 703)">
     <rect class="node-base node-context" x="0" y="0" width="360" height="48" />
     <text class="node-title" x="180" y="22" text-anchor="middle">Memory (长期项目记忆)</text>
-    <text class="node-desc" x="180" y="38" text-anchor="middle">保存在工作区 MEMORY.md，跨会话保留项目约定与规则</text>
+    <text class="node-desc" x="180" y="38" text-anchor="middle">跨会话持久化保存的项目约定、偏好与领域规则</text>
   </g>
 
   <!-- 知识汇总到上下文管理器 -->
@@ -192,15 +192,15 @@
   <text class="flow-label" x="445" y="730" text-anchor="middle">注入规则快照</text>
 
   <g transform="translate(490, 703)">
-    <rect class="node-base node-context" x="0" y="0" width="435" height="48" />
-    <text class="node-title" x="217" y="22" text-anchor="middle">Context Manager (上下文管理器)</text>
-    <text class="node-desc" x="217" y="38" text-anchor="middle">读取 Memory 快照 + Session 历史，在 Token 预算内裁剪并组装新任务输入</text>
+    <rect class="node-base node-context" x="0" y="0" width="420" height="48" />
+    <text class="node-title" x="210" y="22" text-anchor="middle">Context Manager (上下文管理器)</text>
+    <text class="node-desc" x="210" y="38" text-anchor="middle">读取 Memory 快照 + Session 历史，在 Token 预算内裁剪并组装新任务输入</text>
   </g>
 
   <!-- 回环到 State -->
-  <path class="flow-edge-accent" d="M925 727 Q950 727 950 500 Q950 280 925 295 L925 305" marker-end="url(#arrow-blue)" />
-  <rect class="flow-label-bg" x="870" y="475" width="80" height="18" />
-  <text class="flow-label-purple" x="910" y="488" text-anchor="middle">注入初始 State</text>
+  <path class="flow-edge-accent" d="M910 727 L946 727 L946 307 L928 307" marker-end="url(#arrow-blue)" />
+  <rect class="flow-label-bg" x="854" y="488" width="84" height="18" />
+  <text class="flow-label-purple" x="896" y="501" text-anchor="middle">注入初始 State</text>
 
 </svg>
 

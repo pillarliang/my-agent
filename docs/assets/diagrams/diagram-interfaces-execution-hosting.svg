@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 960 520" role="img" aria-labelledby="if-host-title if-host-desc">
+  <title id="if-host-title">Agent 后端执行承载与任务调度四种方案演进对比</title>
+  <desc id="if-host-desc">以四象限对比单次同步执行、进程内后台任务、持久队列与独立 Worker、外部云端托管四种 Agent 后端执行形态的运行链路与核心瓶颈。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    .card { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; rx: 8px; }
+    .head-a { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+    .head-b { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; rx: 6px; }
+    .head-c { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1; rx: 6px; }
+    .head-d { fill: #faf5ff; stroke: #e9d5ff; stroke-width: 1; rx: 6px; }
+    .title-a { font-size: 13px; font-weight: 700; fill: #334155; }
+    .title-b { font-size: 13px; font-weight: 700; fill: #1e40af; }
+    .title-c { font-size: 13px; font-weight: 700; fill: #166534; }
+    .title-d { font-size: 13px; font-weight: 700; fill: #6b21a8; }
+    .sub { font-size: 10.5px; fill: #475569; }
+    .box { fill: #ffffff; stroke: #64748b; stroke-width: 1.25; rx: 5px; }
+    .box-core { fill: #eff6ff; stroke: #60a5fa; stroke-width: 1.25; rx: 5px; }
+    .box-worker { fill: #f0fdf4; stroke: #4ade80; stroke-width: 1.25; rx: 5px; }
+    .box-store { fill: #fff7ed; stroke: #fb923c; stroke-width: 1.25; rx: 5px; }
+    .box-cloud { fill: #faf5ff; stroke: #c084fc; stroke-width: 1.25; rx: 5px; }
+    .box-title { font-size: 11.5px; font-weight: 650; fill: #0f172a; }
+    .box-desc { font-size: 10px; fill: #64748b; }
+    .edge { fill: none; stroke: #475569; stroke-width: 1.4; }
+    .edge-blue { fill: none; stroke: #2563eb; stroke-width: 1.4; }
+    .edge-green { fill: none; stroke: #16a34a; stroke-width: 1.4; }
+    .edge-amber { fill: none; stroke: #d97706; stroke-width: 1.4; stroke-dasharray: 4 3; }
+    .edge-purple { fill: none; stroke: #7c3aed; stroke-width: 1.4; }
+    .lbl { font-size: 10px; fill: #334155; font-weight: 500; }
+    .badge-err { fill: #fef2f2; stroke: #fecaca; stroke-width: 1; rx: 5px; }
+    .badge-warn { fill: #fffbeb; stroke: #fde68a; stroke-width: 1; rx: 5px; }
+    .badge-ok { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1; rx: 5px; }
+    .text-err { font-size: 10.5px; fill: #b91c1c; font-weight: 600; }
+    .text-warn { font-size: 10.5px; fill: #b45309; font-weight: 600; }
+    .text-ok { font-size: 10.5px; fill: #15803d; font-weight: 600; }
+    .dashed-group { fill: none; stroke: #94a3b8; stroke-width: 1.1; stroke-dasharray: 4 3; rx: 6px; }
+    .group-lbl { font-size: 10px; fill: #64748b; font-weight: 600; }
+  </style>
+  <defs>
+    <marker id="host-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#475569"/>
+    </marker>
+    <marker id="host-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="host-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="host-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="host-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L8 5 L0 9 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- 象限 A：单次同步执行 -->
+  <rect class="card" x="16" y="14" width="456" height="236"/>
+  <rect class="head-a" x="26" y="24" width="436" height="40"/>
+  <text class="title-a" x="38" y="42">A. 单次同步执行（原地卡住，跑完再返回）</text>
+  <text class="sub" x="38" y="57">适用：命令行脚本、CI 自动化流水线</text>
+
+  <rect class="box" x="34" y="102" width="84" height="46"/>
+  <text class="box-title" x="76" y="122" text-anchor="middle">用户 / 脚本</text>
+  <text class="box-desc" x="76" y="138" text-anchor="middle">发起任务</text>
+
+  <rect class="dashed-group" x="164" y="82" width="286" height="86"/>
+  <text class="group-lbl" x="174" y="96">同一个主进程（全程阻塞）</text>
+
+  <rect class="box-core" x="180" y="106" width="254" height="48"/>
+  <text class="box-title" x="307" y="126" text-anchor="middle">Runner 循环（调模型 → 调工具 × N 轮）</text>
+  <text class="box-desc" x="307" y="142" text-anchor="middle">耗时数十秒至数分钟，期间不听外部输入</text>
+
+  <path class="edge" d="M118 118 H177" marker-end="url(#host-arrow-slate)"/>
+  <text class="lbl" x="148" y="112" text-anchor="middle">同步等待</text>
+  <path class="edge" d="M180 136 H121" marker-end="url(#host-arrow-slate)"/>
+  <text class="lbl" x="148" y="150" text-anchor="middle">全部结束返回</text>
+
+  <rect class="badge-err" x="26" y="200" width="436" height="38"/>
+  <text class="text-err" x="38" y="216">主要瓶颈：直接套网页接口极易触发 504 网关超时；</text>
+  <text class="text-err" x="38" y="231">中途无法暂停等待“是否允许删除文件”等人工审批。</text>
+
+  <!-- 象限 B：进程内后台任务 -->
+  <rect class="card" x="488" y="14" width="456" height="236"/>
+  <rect class="head-b" x="498" y="24" width="436" height="40"/>
+  <text class="title-b" x="510" y="42">B. 进程内后台任务（先发 run_id，后台协程跑）</text>
+  <text class="sub" x="510" y="57">适用：本地 Web UI、单机轻量服务（如 FastAPI）</text>
+
+  <rect class="box" x="506" y="102" width="84" height="46"/>
+  <text class="box-title" x="548" y="122" text-anchor="middle">前端界面</text>
+  <text class="box-desc" x="548" y="138" text-anchor="middle">发任务 / 审批</text>
+
+  <rect class="dashed-group" x="646" y="80" width="276" height="106"/>
+  <text class="group-lbl" x="656" y="94">单台 Web 进程（共享内存）</text>
+
+  <rect class="box" x="658" y="104" width="96" height="44"/>
+  <text class="box-title" x="706" y="123" text-anchor="middle">HTTP 路由</text>
+  <text class="box-desc" x="706" y="138" text-anchor="middle">秒回 run_id</text>
+
+  <rect class="box-core" x="786" y="104" width="124" height="44"/>
+  <text class="box-title" x="848" y="123" text-anchor="middle">后台协程 Runner</text>
+  <text class="box-desc" x="848" y="138" text-anchor="middle">create_task 挂起/唤醒</text>
+
+  <text class="box-desc" x="784" y="172" text-anchor="middle">状态与事件仅存在当前进程内存中</text>
+
+  <path class="edge-blue" d="M590 116 H655" marker-end="url(#host-arrow-blue)"/>
+  <text class="lbl" x="622" y="110" text-anchor="middle">POST 提交</text>
+  <path class="edge-amber" d="M658 136 H593" marker-end="url(#host-arrow-amber)"/>
+  <text class="lbl" x="622" y="150" text-anchor="middle">返回 run_id</text>
+  <path class="edge-blue" d="M754 126 H783" marker-end="url(#host-arrow-blue)"/>
+
+  <rect class="badge-warn" x="498" y="200" width="436" height="38"/>
+  <text class="text-warn" x="510" y="216">主要瓶颈：Web 进程发版重启或崩溃时，在途任务全丢；</text>
+  <text class="text-warn" x="510" y="231">多实例部署时，机器 2 找不到机器 1 内存里的任务。</text>
+
+  <!-- 象限 C：持久任务队列 + 独立 Worker -->
+  <rect class="card" x="16" y="268" width="456" height="238"/>
+  <rect class="head-c" x="26" y="278" width="436" height="40"/>
+  <text class="title-c" x="38" y="296">C. 持久任务队列 + 独立 Worker（前台后厨彻底拆分）</text>
+  <text class="sub" x="38" y="311">适用：多用户生产平台、长耗时任务、需扩容与故障接管</text>
+
+  <rect class="box" x="32" y="344" width="84" height="46"/>
+  <text class="box-title" x="74" y="364" text-anchor="middle">Web 机 × N</text>
+  <text class="box-desc" x="74" y="379" text-anchor="middle">只管接单/查进度</text>
+
+  <rect class="box-store" x="148" y="344" width="126" height="46"/>
+  <text class="box-title" x="211" y="364" text-anchor="middle">持久队列 / 调度中心</text>
+  <text class="box-desc" x="211" y="379" text-anchor="middle">订单落盘不丢</text>
+
+  <rect class="box-worker" x="306" y="336" width="144" height="38"/>
+  <text class="box-title" x="378" y="353" text-anchor="middle">独立 Worker 1</text>
+  <text class="box-desc" x="378" y="366" text-anchor="middle">领活运行 Runner</text>
+
+  <rect class="box-worker" x="306" y="384" width="144" height="38"/>
+  <text class="box-title" x="378" y="401" text-anchor="middle">独立 Worker 2</text>
+  <text class="box-desc" x="378" y="414" text-anchor="middle">心跳超时自动接盘</text>
+
+  <rect class="box-store" x="148" y="406" width="126" height="32"/>
+  <text class="box-desc" x="211" y="426" text-anchor="middle">共享存储 / 事件总线</text>
+
+  <path class="edge-green" d="M116 367 H145" marker-end="url(#host-arrow-green)"/>
+  <path class="edge-green" d="M274 358 H303" marker-end="url(#host-arrow-green)"/>
+  <path class="edge-amber" d="M274 376 L303 398" marker-end="url(#host-arrow-amber)"/>
+  <path class="edge-amber" d="M306 420 H277" marker-end="url(#host-arrow-amber)"/>
+  <path class="edge-amber" d="M148 422 H74 V393" marker-end="url(#host-arrow-amber)"/>
+
+  <rect class="badge-ok" x="26" y="454" width="436" height="40"/>
+  <text class="text-ok" x="38" y="470">生产优势：重启不丢、水平扩容、宕机可换节点接管。</text>
+  <text class="text-warn" x="38" y="486">工程代价：需补齐租约心跳、幂等去重、跨进程取消与副作用核对。</text>
+
+  <!-- 象限 D：外部托管 Agent 运行时 -->
+  <rect class="card" x="488" y="268" width="456" height="238"/>
+  <rect class="head-d" x="498" y="278" width="436" height="40"/>
+  <text class="title-d" x="510" y="296">D. 外部托管 Agent 运行时（外包给云平台）</text>
+  <text class="sub" x="510" y="311">适用：快速原型验证、无复杂私有权限治理的轻量应用</text>
+
+  <rect class="box" x="506" y="346" width="102" height="44"/>
+  <text class="box-title" x="557" y="365" text-anchor="middle">业务后端</text>
+  <text class="box-desc" x="557" y="380" text-anchor="middle">转发请求/渲染流</text>
+
+  <rect class="box-store" x="506" y="408" width="102" height="32"/>
+  <text class="box-desc" x="557" y="428" text-anchor="middle">自家业务库（账本 1）</text>
+
+  <rect class="box-cloud" x="668" y="340" width="252" height="100"/>
+  <text class="box-title" x="794" y="362" text-anchor="middle">云端托管平台（Dify / Coze / LangGraph Cloud）</text>
+  <text class="box-desc" x="794" y="380" text-anchor="middle">托管 Runner 循环、上下文裁剪与工具沙箱</text>
+  <rect class="box" x="706" y="396" width="176" height="32"/>
+  <text class="box-desc" x="794" y="416" text-anchor="middle">云端会话存储（账本 2）</text>
+
+  <path class="edge-purple" d="M608 368 H665" marker-end="url(#host-arrow-purple)"/>
+  <text class="lbl" x="636" y="360" text-anchor="middle">调 API</text>
+  <path class="edge" d="M557 390 V405" marker-end="url(#host-arrow-slate)"/>
+
+  <rect class="badge-warn" x="498" y="454" width="436" height="40"/>
+  <text class="text-warn" x="510" y="470">主要代价：两端各记一本账，网络抖动易触发双重状态分叉；</text>
+  <text class="text-warn" x="510" y="486">黑盒不可控，难深度定制上下文策略或本地细粒度 Policy 拦截。</text>
+</svg>

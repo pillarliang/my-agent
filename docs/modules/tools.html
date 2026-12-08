@@ -5,15 +5,15 @@
 <link rel="stylesheet" href="../assets/tutorial.css">
 <script src="../assets/tutorial.js" defer></script>
 </head><body>
-<div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>从零实现与扩展 Agent / Harness</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">逐步建成什么样的系统</a><div class="nav-group-title">一、学习主线</div><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a><div class="nav-group-title">二、Harness 核心模块</div><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：让不同用户入口共用执行流程</a><a class="chapter-link" href="loop.html#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶扩展模块</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、外部资源</div><a class="chapter-link" href="../tutorial.html#external-resources" data-chapter="external-resources">模型服务、工作区与外部系统</a><div class="nav-group-title">五、架构与验证</div><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a></nav></div></details></aside>
+<div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>通用 Agent / Harness 架构与实现</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview" data-chapter="overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">系统模块全景</a><a class="chapter-link" href="../en/tutorial.html#overview">🌐 English Version</a><div class="nav-group-title">一、Harness 核心模块</div><a class="chapter-link" href="loop.html#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：用户交互入口与实时通信协议</a><div class="nav-group-title">二、可靠性与工程质量</div><a class="chapter-link" href="recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶能力与扩展</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、前沿探索与架构参考</div><a class="chapter-link" href="../reference/super-agent-design.html#super-agent-design" data-chapter="super-agent-design">Super-agent 设计探索：迈向更自主的 Agent 系统</a><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a><details class="nav-legacy-details"><summary>📁 实践演进档案（阶段 0–8）</summary><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a></details></nav></div></details></aside>
 <main class="content"><div class="reading"><p class="reading-rule"><a href="../tutorial.html#overview">← 教程总目录</a> · <a href="../en/modules/tools.html#module-tools">English</a></p><article class="chapter" id="module-tools"><header class="chapter-header"><span class="kind">模块原理与方案</span><h2>Tools：执行模型提出的工具调用</h2></header><div class="am-md"><p>本章解析工具系统的核心抽象、模块间协作与扩展方案；具体代码接入见<a href="../stages/stage-1.html#stage-1">阶段 1</a>，权限拦截见<a href="../stages/stage-2.html#stage-2">阶段 2</a>。</p></div><section class="lesson-section" id="module-tools-p1-panel-A"><h3>1. 问题起点：模型如何通过 Tools 与外部环境交互？</h3><div class="lesson-body"><div class="am-md"><p>大模型本身只能接收文本并输出文本，无法直接读取本地文件或操作外部系统。当任务需要访问外部资源时，交互流程如下：</p><ul><li><strong>用户</strong>：“帮我看看工作区里有哪些文件，并读取笔记内容。”</li><li><strong>模型</strong>：先发起 <code>list_files</code> 工具调用；收到文件列表回执后，再发起 <code>read_file(path="notes.txt")</code> 调用。</li><li><em>（系统动作：工具系统在本地打开文件，将真实文本内容或报错信息封装为回执返回给 Runner）</em></li></ul>
 <h4>两个核心内部抽象</h4><ul><li><strong>工具定义（<code>ToolDefinition</code>）</strong>：将普通 Python 函数与工具名称、功能说明、参数校验模型及所需权限绑定在一起（模型只能看到生成的说明 Schema，接触不到底层 Python 函数）。</li><li><strong>工具注册表（<code>ToolRegistry</code>）</strong>：按名称管理所有已注册工具，收到调用后统一完成查找、参数校验、动作识别、Policy 授权与函数执行。</li></ul>
 <h4 id="module-tools-loop-interface">工具系统与 Runner 的黑盒交互</h4><p>Runner 无需关心每个工具内部如何实现，只通过三个标准数据对象与工具系统交互：</p></div><figure class="am-diagram am-seq"><img class="lesson-svg" src="../assets/diagrams/diagram-tools-loop-interface.svg" width="700" height="365" alt="Runner 与 Tool 系统的黑盒交互：读取 specs 返回 ToolSpec 列表；每次提交 ToolCall，返回带原调用 ID 的 ToolResult" loading="lazy"></figure>
 <div class="am-md"><ul><li><strong>工具声明（<code>ToolSpec</code>）</strong>：Runner 读取 <code>tools.specs</code>，获取供模型阅读的工具名称、用途说明与参数 JSON Schema。</li><li><strong>调用请求（<code>ToolCall</code>）</strong>：模型发起调用时，Runner 将包含调用 ID、工具名与原始参数字符串的 <code>ToolCall</code> 传给 <code>tools.execute(call)</code>。</li><li><strong>真实回执（<code>ToolResult</code>）</strong>：工具系统返回带有原 <code>call_id</code> 的执行结果（含文件内容、权限拒绝或执行错误），供 Runner 关联回下一轮模型请求。</li></ul></div></div></section>
 <section class="lesson-section" id="module-tools-interaction"><h3>2. 与相关模块的协作边界</h3><div class="lesson-body"><div class="am-md"><ul><li><strong>初始化期配置（Application → Tools）</strong>：应用启动时将工具定义列表、工作目录 <code>workspace</code> 与权限规则 <code>Policy</code> 注入 <code>ToolRegistry</code>。</li><li><strong>请求期声明传递（Tools → Runner → Model）</strong>：Runner 读取公开的 <code>ToolSpec</code> 列表并交由 <a href="model.html#module-model">Model</a> 编码发送给模型；底层函数引用与安全规则留在本地。</li><li><strong>执行期权限拦截（Tools ↔ <a href="policy.html#module-policy">Policy</a>）</strong>：收到模型调用后，Tools 先校验参数并结合目标文件状态生成 <code>ActionRequest</code>（如区分 <code>create</code> 与 <code>overwrite</code>），经 Policy 批准后才真正执行底层函数。</li><li><strong>大输出拦截与暂存（Tools ↔ <a href="context.html#module-context">Context Manager</a>）</strong>：当工具执行结果超出体积安全阈值时，自动在工具边界拦截并将完整内容写入磁盘暂存文件，发给 Context Manager 的回执仅保留首尾预览与分页补读指针，杜绝单步撑爆上下文。</li><li><strong>外部扩展与 MCP 集成（Tools ↔ <a href="extensions.html#module-extensions">Extensions</a>）</strong>：通过适配器将远程 MCP Server 或外部 Skills 工具动态挂载进 <code>ToolRegistry</code>，统一纳入参数校验与本地 Policy 安全审查管线。</li><li><strong>故障中断与幂等凭据（Tools ↔ <a href="recovery.html#module-recovery">Recovery</a> / <a href="state.html#module-state">State</a>）</strong>：为带物理副作用的操作绑定全局唯一幂等键（Idempotency Key），在遭遇进程崩溃重启时提供物证探查（Evidence Probe），防止由于网络超时或回执丢失引发重复执行。</li><li><strong>结果持久化与错误分流（Tools → Runner → <a href="state.html#module-state">State</a>）</strong>：参数错误、权限拒绝和预期的文件读取失败均封装为带 <code>call_id</code> 的 <code>ToolResult</code>，由 Runner 写入会话记录并带入下一轮；未捕获的代码 Bug 则直接抛出异常停止运行。</li></ul><p><strong>实现方案的三个正交维度：</strong>工具粒度（专用结构化工具／通用命令工具／聚合业务工具）、执行位置（进程内函数／独立 Worker／远程沙箱）与调度方式（串行／并行／异步长任务）。本项目当前采用<strong>专用结构化文件工具 + 进程内函数 + 串行执行</strong>，其余扩展方案见下方折叠区。</p></div></div></section>
 
-<details class="reference-extra"><summary>按需阅读：工具粒度、沙箱隔离技术、Composio/MCP 协议与业界主流方案对比</summary>
-<p>本区按第一性原理拆解工具粒度设计、沙箱执行后端演进、生态标准协议与运行时调度，并对比业界主流 Agent 的实战工具方案，供架构设计与生产选型时参考；第一轮阅读可直接跳到下方当前实现。</p>
+<details class="reference-extra"><summary>按需阅读：工具粒度、沙箱隔离技术、Composio/MCP 协议、取消传播与 Agentic Search 设计</summary>
+<p>本区按第一性原理拆解工具粒度设计、沙箱执行后端演进、生态标准协议、运行时调度与取消传播，以及面向 Agentic Search 的检索工具设计，并对比业界主流 Agent 的实战工具方案，供架构设计与生产选型时参考；第一轮阅读可直接跳到下方当前实现。</p>
 
 <section class="lesson-section" id="module-tools-p1-panel-C">
 <h3>3. 工具应负责多大范围的操作（粒度设计）</h3>
@@ -388,7 +388,7 @@
 <section class="lesson-section" id="module-tools-p1-panel-F">
 <span id="module-tools-p1-panel-G"></span>
 <span id="module-tools-p2-panel-A"></span>
-<h3>6. 调度控制、幂等性与大结果处理</h3><div class="lesson-body"><div class="am-md">
+<h3>6. 调度控制、幂等性、取消传播与检索工具设计</h3><div class="lesson-body"><div class="am-md">
 <h4>A. 串行、并行与长任务（并发调度三大痛点）</h4>
 <p>现在的先进大模型普遍具备<strong>单轮发起多个工具调用（Multi-Tool Calls）</strong>的能力。例如模型在一轮中同时返回了 3 个调用：<code>read_file("a.py")</code>、<code>read_file("b.py")</code> 和 <code>write_file("a.py")</code>。此时调度器面临三大工程挑战：</p>
 
@@ -491,6 +491,75 @@
 
 <h4>C. 大段结果截断与精确代码编辑</h4>
 <p>工具输出不可预知地过大时，必须支持截断、总量提示与溢出转存（详见 <a href="context.html#module-context-p1-panel-D">Context Manager 方案 C（大段工具结果另存与首尾预览）</a>）。在代码修改场景下，生产级 Agent（如 Claude Code、Cursor）普遍弃用“整文件全量重写”，转而采用带行号定位或原文本锚点的<strong>精确 Patch 替换工具</strong>，既能大幅节省 Token 预算，又大幅降低外部文件被意外截断覆盖的风险。</p>
+
+<h4 id="module-tools-cancellation">D. 取消信号沿工具链路的精细传播（从流式中断到破坏性操作）</h4>
+<p>当用户点击“停止”或发起中途插队时，系统可能正处在不同的执行节点上。考虑以下高风险场景：</p>
+<ul>
+<li><strong>模型</strong>：在一轮中提出两步工具调用——先 <code>update_order_status(order_id="8801", status="shipped")</code>（写数据库），再 <code>send_email(to="vip@example.com", ...)</code>（发通知邮件）。</li>
+<li><em>（系统动作：第 1 步写库正在执行，第 2 步发邮件仍在调度队列中等待）</em></li>
+<li><strong>用户</strong>：发现订单号有误，立即点击界面“取消”。</li>
+</ul>
+<p>如果只把前端转圈关掉、或对所有工具一律强杀线程，要么后台继续把错误邮件发出去，要么把数据库或磁盘文件写烂。工程上必须让取消信号沿<strong>“模型指令生成 → 工具调度队列 → 工具底层执行”</strong>逐层传播，并按操作性质分类处置（与入口层 <a href="interfaces.html#module-interfaces-p1-panel-F">诚实表达取消状态</a>、循环层 <a href="loop.html#module-loop-steering">运行中插队机制</a> 协同配合）：</p>
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>所处执行阶段</th>
+<th>典型操作形态</th>
+<th>取消信号传播与处置策略</th>
+<th>状态落盘与历史协议收尾</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 模型指令生成中</strong><br>（LLM Streaming）</td>
+<td>模型正流式吐出思维链或尚未闭合的 ToolCall JSON</td>
+<td>立即触发 <code>AbortController</code> / 关闭底层 HTTP 连接，终止计费与生成</td>
+<td>丢弃半截未闭合的工具调用草稿，直接写入 <code>cancelled</code> 状态</td>
+</tr>
+<tr>
+<td><strong>2. 已入队、尚未派发</strong><br>（Queued）</td>
+<td>同批次中排在后面的工具（如待执行的 <code>send_email</code>）</td>
+<td>调度器在派发前检查取消标志，直接跳过、绝不调用底层函数</td>
+<td><strong>协议补齐铁律</strong>：若前序工具已落盘，必须为被跳过的 <code>tool_call_id</code> 补齐合成回执（<code>Cancelled before execution</code>），防止历史配对断裂</td>
+</tr>
+<tr>
+<td><strong>3. 执行中 · 可中断只读/计算</strong></td>
+<td>长 SQL 查询、全文检索、本地构建或 Shell 子进程</td>
+<td>透传统一的 <code>CancellationToken</code> / <code>AbortSignal</code>；子进程先发 <code>SIGTERM</code> 优雅退出，超时再 <code>SIGKILL</code> 强杀并清理临时文件</td>
+<td>记录工具已中止，释放进程句柄与并发池名额</td>
+</tr>
+<tr>
+<td><strong>4. 执行中 · 不可强杀的原子写</strong></td>
+<td>单次数据库事务提交、本地文件原子刷盘/重命名</td>
+<td><strong>严禁半途强杀破坏数据一致性</strong>：若事务尚未 <code>COMMIT</code> 则主动 <code>ROLLBACK</code>；若已进入提交临界区，则等待该单步原子操作完成后立刻终止后续流程</td>
+<td>在会话记录中如实写入该步骤已生效的结果与最终 <code>cancelled</code> 标志；必要时由业务层触发补偿事务</td>
+</tr>
+<tr>
+<td><strong>5. 执行中 · 外部不可逆副作用</strong></td>
+<td>已发出的支付扣款、已投递的外部邮件或 Webhook</td>
+<td>物理世界无法“撤回”已发出的网络请求：<strong>事前</strong>靠 <a href="policy.html#module-policy-hitl">Policy 与人工审批（HITL）</a> 拦截高危动作；<strong>事中</strong>绑定幂等键；<strong>事后</strong>用物证探查核实是否生效</td>
+<td>绝不谎称“已取消成功”，必须基于对账结果向用户如实回报“邮件已发出 / 尚未发出”</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4 id="module-tools-agentic-search">E. 面向 Agentic Search 的文件系统与检索工具设计</h4>
+<p>在资料检索场景下，除了传统的被动 RAG（前置 BM25 / 向量相似度 Top-K 切片注入），越来越多系统采用基于文件系统的 <strong>Agentic Search</strong>——直接把工作区目录暴露给模型，由模型自主调用文件与搜索工具做多跳精确检索（两者对比详见 <a href="memory.html#module-memory">Memory 读路径通道</a>）。</p>
+<p><strong>核心痛点（为什么文件系统设计不好会拖垮效率？）</strong>：如果目录层级深且命名晦涩、或只提供一个粗暴的“读全文”工具，模型会被迫连续发起十几轮盲目 <code>ls</code> 和试错读取，不仅端到端耗时暴增，还会把大量无关文件片段塞爆主上下文（详见 <a href="context.html#module-context-p1-panel-D">Context Manager 方案 E</a>）。</p>
+<p>要让 Agentic Search 高效、可控，文件系统组织与检索工具应遵循五条工程准则：</p>
+<ol>
+<li><strong>目录扁平且语义化，提供顶层索引路标</strong>：文件与目录命名应直接表达业务主题（如 <code>docs/auth-flow.md</code> 而非 <code>file_019.txt</code>），并在根目录或首轮上下文提供极轻量的目录索引与一句话摘要，让模型第一步就能缩小范围，而非逐层盲翻。</li>
+<li><strong>分层组合检索工具（定位 → 过滤 → 精读）</strong>：把检索拆成三类职责清晰的小工具，避免一上来读全文：
+  <ul>
+  <li><strong>路径发现（<code>list_files</code> / <code>glob</code>）</strong>：支持通配符、目录深度限制与默认忽略规则（跳过 <code>node_modules</code>、构建产物与二进制文件）；</li>
+  <li><strong>内容定位（<code>search_text</code> / <code>grep</code>）</strong>：支持关键词与正则，返回 <code>文件路径 + 行号 + 命中前后文片段</code>，让模型先看位置再决定要不要读；</li>
+  <li><strong>分页精读（<code>read_file(path, start_line, end_line)</code>）</strong>：强制支持按行号范围切片读取，杜绝单次把数千行长文档全量灌入上下文。</li>
+  </ul>
+</li>
+<li><strong>显式返回总量与截断提示</strong>：当搜索命中过多或文件过大时，工具必须返回总命中数、总行数与明确指引（如“共命中 142 处，仅展示前 20 条，请限定子目录或收窄关键词”），引导模型主动收窄查询而非硬吞噪音。</li>
+<li><strong>报错即引导，配合探索步数预算</strong>：路径不存在或零命中时，返回结构化纠偏提示（例如给出相近路径或建议改用关键词搜索），减少模型在同义词间原地打转；同时在 Loop 层限制连续无进展检索次数。</li>
+<li><strong>重度多跳探索下沉到只读 Sub-agent</strong>：当定位一个跨文档问题需要翻阅数十份文件时，应通过只读子 Agent 在独立窗口内完成试错搜索，仅将精炼后的“结论 + 文件路径与行号证据”回传主上下文（详见 <a href="orchestration.html#module-orchestration">Orchestration 方案 A</a>）。</li>
+</ol>
 </div></div>
 </section>
 <section class="lesson-section" id="module-tools-industry-comparison">

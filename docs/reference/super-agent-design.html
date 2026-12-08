@@ -10,61 +10,7 @@
 </head>
 <body>
 <div class="layout">
-<aside class="sidebar">
-  <a class="brand" href="../tutorial.html#overview">Learn Agent<small>从零实现与扩展 Agent / Harness</small></a>
-  <details id="chapter-menu" open>
-    <summary>展开 / 收起目录</summary>
-    <div class="menu-body">
-      <label for="chapter-search" class="sr-only">查找章节</label>
-      <input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off">
-      <div class="search-count" id="search-count" aria-live="polite"></div>
-      <nav aria-label="教程目录">
-        <a class="chapter-link" href="../tutorial.html#overview">开始阅读</a>
-        <a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">逐步建成什么样的系统</a>
-        
-        <div class="nav-group-title">一、Harness 核心模块</div>
-        <a class="chapter-link" href="../modules/interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：让不同用户入口共用执行流程</a>
-        <a class="chapter-link" href="../modules/loop.html#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a>
-        <a class="chapter-link" href="../modules/model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a>
-        <a class="chapter-link" href="../modules/tools.html#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a>
-        <a class="chapter-link" href="../modules/policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a>
-        <a class="chapter-link" href="../modules/state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a>
-        <a class="chapter-link" href="../modules/context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a>
-        <a class="chapter-link" href="../modules/observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a>
-        <a class="chapter-link" href="../modules/evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a>
-        
-        <div class="nav-group-title">二、进阶扩展模块</div>
-        <a class="chapter-link" href="../modules/memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a>
-        <a class="chapter-link" href="../modules/recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a>
-        <a class="chapter-link" href="../modules/extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a>
-        <a class="chapter-link" href="../modules/orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a>
-        
-        <div class="nav-group-title">三、前沿探索与文献解读 (Reference)</div>
-        <a class="chapter-link" href="#super-agent-design" data-chapter="super-agent-design">Super-agent 设计探索：迈向更自主的 Agent 系统</a>
-        
-        <div class="nav-group-title">四、架构与验证参考</div>
-        <a class="chapter-link" href="architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a>
-        <a class="chapter-link" href="research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a>
-        <a class="chapter-link" href="validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a>
-        <a class="chapter-link" href="glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a>
-        <a class="chapter-link" href="../tutorial.html#external-resources" data-chapter="external-resources">外部资源与系统</a>
-        
-        <details class="nav-legacy-details" style="margin-top:20px;border-top:1px dashed #e2e8f0;padding-top:10px">
-          <summary class="nav-group-title" style="display:block;cursor:pointer;user-select:none;margin:8px 8px;color:#94a3b8;font-size:11px">📁 历史学习主线（阶段 0–8，已折叠）</summary>
-          <a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0" style="color:#94a3b8">阶段 0：跑通独立的最小 Agent Loop</a>
-          <a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1" style="color:#94a3b8">阶段 1：拆分单文件，定义模块接口</a>
-          <a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2" style="color:#94a3b8">阶段 2：用 Policy 控制动作权限</a>
-          <a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3" style="color:#94a3b8">阶段 3：会话与记录</a>
-          <a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4" style="color:#94a3b8">阶段 4：上下文管理与预算</a>
-          <a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5" style="color:#94a3b8">阶段 5：用 Memory 跨会话复用项目知识</a>
-          <a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6" style="color:#94a3b8">阶段 6：长任务支撑：大输出暂存与历史摘要</a>
-          <a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7" style="color:#94a3b8">阶段 7：中断后怎样安全继续</a>
-          <a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8" style="color:#94a3b8">阶段 8：按需求增加入口、扩展与编排</a>
-        </details>
-      </nav>
-    </div>
-  </details>
-</aside>
+<aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>通用 Agent / Harness 架构与实现</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview" data-chapter="overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">系统模块全景</a><a class="chapter-link" href="../en/tutorial.html#overview">🌐 English Version</a><div class="nav-group-title">一、Harness 核心模块</div><a class="chapter-link" href="../modules/loop.html#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="../modules/model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="../modules/tools.html#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="../modules/policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="../modules/state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="../modules/context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="../modules/interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：用户交互入口与实时通信协议</a><div class="nav-group-title">二、可靠性与工程质量</div><a class="chapter-link" href="../modules/recovery.html#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="../modules/observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="../modules/evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶能力与扩展</div><a class="chapter-link" href="../modules/memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="../modules/extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="../modules/orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、前沿探索与架构参考</div><a class="chapter-link" href="#super-agent-design" data-chapter="super-agent-design">Super-agent 设计探索：迈向更自主的 Agent 系统</a><a class="chapter-link" href="architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a><details class="nav-legacy-details"><summary>📁 实践演进档案（阶段 0–8）</summary><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a></details></nav></div></details></aside>
 
 <main class="content">
   <div class="reading">
@@ -788,10 +734,7 @@
         </div>
       </section>
 
-      <nav class="chapter-nav" aria-label="章节导航">
-        <a href="architecture-agent-harness.html#architecture-agent-harness">← 当前最小骨架与未来模块蓝图</a>
-        <a href="../tutorial.html#overview">返回教程总目录 ↑</a>
-      </nav>
+      <nav class="chapter-nav" aria-label="章节导航"><a href="../modules/orchestration.html#module-orchestration">← Orchestration：安排多个 Agent 分工与协作</a><a href="architecture-agent-harness.html#architecture-agent-harness">当前最小骨架与未来模块蓝图 →</a></nav>
     </article>
 
     <footer class="footer">
