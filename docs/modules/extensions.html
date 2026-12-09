@@ -20,11 +20,11 @@
 </div>
 </section>
 <section class="lesson-section" id="module-extensions-interaction"><h3>2. 模块协作：各类扩展分别接入哪个核心模块？</h3><div class="lesson-body"><div class="am-md"><ul>
-<li><strong>Skills → Context Manager</strong>：方法说明与参考资料交给 <a href="context.html#module-context">Context Manager</a> 按需选入本轮输入，不直接执行其中引用的脚本。</li>
+<li><strong>Skills → Context Manager（加载期纯文本，运行期借道 Tools）</strong>：方法说明与参考资料交给 <a href="context.html#module-context">Context Manager</a> 按需选入本轮输入，加载器本身不注册新工具，也不直接执行文内引用的脚本。模型读懂指南后，若需要执行外部动作，仍须通过现有工具（如 <code>bash</code> 执行 Skill 附带的 CLI/脚本，或调用已挂载的 MCP 工具）发起 <code>ToolCall</code>，重新经过 <a href="tools.html#module-tools">Tools</a> 与 <a href="policy.html#module-policy">Policy</a>。</li>
 <li><strong>Hooks / Middleware → Runner</strong>：生命周期回调注册到 <a href="loop.html#module-loop">Runner</a> 的指定步骤；若回调改写了工具参数，必须重新经过参数校验与 <a href="policy.html#module-policy">Policy</a> 授权。</li>
 <li><strong>MCP 外部工具 → Tools</strong>：由 <a href="tools.html#module-tools">Tools</a> 适配为内部统一的 <code>ToolSpec</code>，执行前同样必须通过 Policy 权限检查。</li>
 <li><strong>失败隔离策略</strong>：普通观测类回调失败可按约定降级告警；但用于拦截危险动作的控制类回调一旦失败，必须拒绝执行动作（Fail-closed）。</li>
-</ul><figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/module-extensions-collaboration.svg" width="920" height="540" alt="扩展加载器内部的三类扩展（Skills、Hooks/Middleware、MCP 外部工具）分别指向 Context Manager、Runner 与 Tools，并在运行期汇入 Policy 权限检查。" loading="lazy"><figcaption>扩展加载器内部包含的三类扩展分别指向对应的核心模块：Skills ➔ Context Manager、Hooks/Middleware ➔ Runner、MCP 外部工具 ➔ Tools，且工具执行与参数改写统一汇聚至 Policy。</figcaption></figure></div></div></section>
+</ul><figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/module-extensions-collaboration.svg" width="940" height="585" alt="扩展加载器内部的三类扩展（Skills、Hooks/Middleware、MCP 外部工具）分别指向 Context Manager、Runner 与 Tools；运行期模型读完 Skill 指南后，仍须通过现有工具发起 ToolCall 回到 Tools 与 Policy 权限检查。" loading="lazy"><figcaption>加载期三类扩展各归其位：Skills ➔ Context Manager、Hooks/Middleware ➔ Runner、MCP 外部工具 ➔ Tools；运行期模型按 Skill 指南发起的工具调用（虚线闭环）依然统一汇入 Tools 与 Policy。</figcaption></figure></div></div></section>
 
 <section class="lesson-section" id="module-extensions-p1-panel-C"><h3>3. Skills 的 3 种加载方案对比</h3><div class="lesson-body"><div class="am-md"><h4>A. 全量正文常驻</h4>
 <ul>
@@ -41,6 +41,45 @@
 <li><strong>做法</strong>：针对大型方法库，先按任务检索候选 Skill，再核对适用条件、版本与依赖后加载。</li>
 <li><strong>适用场景</strong>：海量领域技能库；需额外维护检索索引，并防止高度相似的方法给出矛盾指令。</li>
 </ul>
+</div>
+<div class="example-box am-md">
+<h4>实战拆解：飞书 / 钉钉这类 Skill 是怎么和 Tools 协作的？</h4>
+<p>很多读者看到“Skills 只接入 Context Manager”会产生疑问：日常用到的<strong>飞书 Skill、钉钉 Skill</strong> 明明能查文档、发群消息，它们难道不碰 <code>Tools</code> 模块吗？</p>
+<p>答案是<strong>会接触，但不是由 Skill 直接注册新工具，而是由模型在运行期借道已有工具完成执行</strong>。以一个典型的本地飞书 Skill 为例，目录结构通常如下：</p>
+<figure class="am-codeblock"><figcaption class="am-code-head"><span class="am-code-title"></span><span class="am-code-lang">text</span></figcaption><pre class="am-code"><code data-lang="text">skills/feishu/
+  SKILL.md          头部写 name 与 description；正文说明如何调用 CLI 发消息或读文档
+  scripts/
+    feishu_cli.py   真正请求飞书接口的命令行脚本（或调用已安装的 lark-cli）
+</code></pre></figure>
+<p>此时宿主的 <code>ToolRegistry</code> 里<strong>并没有</strong>专门的 <code>feishu_send_msg</code> 工具，只有通用的 <code>read_file</code> 和 <code>bash</code>（命令行工具）。完整执行分为 3 步：</p>
+<ol>
+<li><strong>对话开始前（只放目录，不碰 Tools）</strong>：
+  <ul>
+  <li><em>（系统动作）</em>：<code>Context Manager</code> 扫描 <code>skills/</code>，仅把每个 Skill 的 <code>name</code> 与 <code>description</code> 注入提示词（如“<code>feishu</code>：读写飞书文档、发送飞书群消息，说明书见 <code>skills/feishu/SKILL.md</code>”），正文暂不加载。</li>
+  </ul>
+</li>
+<li><strong>第 1 轮（模型按需翻说明书）</strong>：
+  <ul>
+  <li><strong>用户</strong>：“帮我在研发群发一条飞书消息：今天 5 点开会。”</li>
+  <li><strong>模型</strong>：从目录中发现 <code>feishu</code> 匹配任务，先调用内置工具 <code>read_file("skills/feishu/SKILL.md")</code>（部分框架封装为 <code>load_skill</code>）读取详细用法。</li>
+  <li><em>（系统动作）</em>：返回 <code>SKILL.md</code> 正文，里面写明命令格式：<code>python skills/feishu/scripts/feishu_cli.py send --group &lt;群名&gt; --text &lt;内容&gt;</code>。</li>
+  </ul>
+</li>
+<li><strong>第 2 轮（模型借道 Tools 跑 CLI）</strong>：
+  <ul>
+  <li><strong>模型</strong>：看懂说明后，调用宿主已有的通用工具 <code>bash("python skills/feishu/scripts/feishu_cli.py send --group '研发群' --text '今天 5 点开会'")</code>。</li>
+  <li><em>（系统动作）</em>：此次调用正常经过 <code>Runner → Tools → Policy</code> 权限审查与执行，拿到飞书接口的真实回执后交还模型。</li>
+  <li><strong>模型</strong>：根据成功回执回复用户：“已在研发群发送消息。”</li>
+  </ul>
+</li>
+</ol>
+<div class="am-callout">
+<div class="am-callout-title">一眼区分：同样叫“飞书 / 钉钉接入”，纯 Skill 与 MCP 的边界在哪里？</div>
+<ul>
+<li><strong>纯 Skill（CLI / 脚本方式）</strong>：<code>Tools</code> 里只有通用的 <code>bash</code>；Skill 负责在 <code>Context</code> 中<strong>教模型敲什么命令</strong>，执行时间接借道 <code>Tools</code>。</li>
+<li><strong>MCP + Skill 组合（Plugin 形态）</strong>：若接入飞书/钉钉 MCP Server，则 MCP 负责向 <code>Tools</code> <strong>直接注册专用函数</strong>（如 <code>feishu_send_msg</code>）并托管 OAuth 鉴权；配套的 Skill 则留在 <code>Context</code> 中，负责教模型业务流程与约束（如“发群消息前先查 <code>chat_id</code>、发全员通知前必须先让用户确认”）。</li>
+</ul>
+</div>
 </div></div>
 </section>
 <section class="lesson-section" id="module-extensions-p1-panel-D"><h3>4. Hooks 与中间件的 3 种实现方式</h3><div class="lesson-body"><div class="am-md"><h4>A. 进程内函数回调</h4>

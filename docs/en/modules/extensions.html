@@ -2,7 +2,7 @@
 <html lang="en" data-theme="shadcn" data-mode="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Extensions: Connect Skills, Hooks &amp; External Tools · Learn Agent</title>
-<link rel="stylesheet" href="../../assets/tutorial.css">
+<link rel="stylesheet" href="../../assets/tutorial.css?v=3">
 <script src="../../assets/tutorial.js" defer></script>
 </head><body>
 <div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>Agent / Harness Architecture &amp; Implementation</small></a><details id="chapter-menu" open><summary>Toggle Contents</summary><div class="menu-body"><label for="chapter-search" class="sr-only">Search chapters</label><input class="nav-search" id="chapter-search" type="search" placeholder="Search chapter titles" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="Tutorial contents"><a class="chapter-link" href="../tutorial.html#overview" data-chapter="overview">Getting Started</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">System Architecture Map</a><a class="chapter-link" href="../../tutorial.html#overview">🌐 中文版 (Chinese)</a><div class="nav-group-title">1. Harness Core Modules</div><a class="chapter-link" href="loop.html#module-loop" data-chapter="module-loop">Loop / Runner: Control How a Task Continues and Stops</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model: Adapt Model Services &amp; Wire Protocols</a><a class="chapter-link" href="tools.html#module-tools" data-chapter="module-tools">Tools: Execute Model-Requested Tool Calls</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy: Check Action Permissions Before Execution</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State: Manage Sessions &amp; Execution Records</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager: Assemble What Goes to the Model</a><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces: User Entry Points &amp; Real-Time Communication Protocols</a><div class="nav-group-title">2. Reliability &amp; Engineering Quality</div><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability: Runtime Telemetry &amp; Tracing</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation: Agent Benchmarks &amp; Sandboxes</a><div class="nav-group-title">3. Advanced Capabilities &amp; Extensions</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory: Select Knowledge Retained Across Sessions</a><a class="chapter-link" href="#module-extensions" data-chapter="module-extensions">Extensions: Connect Skills, Hooks &amp; External Tools</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration: Coordinate Multi-Agent Division of Labor</a><div class="nav-group-title">4. Frontiers &amp; Architecture Reference</div><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">Current Minimal Skeleton &amp; Future Module Blueprint</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">Design Basis: Source Samples &amp; Official Docs</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">Local Checks &amp; Verification Scope</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">Glossary &amp; Legend</a><details class="nav-legacy-details"><summary>📁 Practice Archive (Stages 0–8)</summary><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">Stage 0: Run a Minimal Standalone Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">Stage 1: Split Single File &amp; Define Module Interfaces</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">Stage 2: Control Action Permissions with Policy</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">Stage 3: Sessions &amp; Records</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">Stage 4: Context Management &amp; Budgets</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">Stage 5: Reuse Project Knowledge Across Sessions with Memory</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">Stage 6: Long Tasks: Offloading &amp; Compaction</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">Stage 7: Resume Safely After Interruption</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">Stage 8: Add Entry Points, Extensions &amp; Orchestration on Demand</a></details></nav></div></details></aside>
@@ -20,11 +20,11 @@
 </div>
 </section>
 <section class="lesson-section" id="module-extensions-interaction"><h3>2. Module Collaboration: Which Core Module Does Each Extension Type Plug Into?</h3><div class="lesson-body"><div class="am-md"><ul>
-<li><strong>Skills → Context Manager</strong>: Procedural instructions and reference materials are handed to <a href="context.html#module-context">Context Manager</a> to be selected on demand into the current turn's input, without automatically executing any scripts mentioned inside them.</li>
+<li><strong>Skills → Context Manager (Text at load time, Tools at runtime)</strong>: Procedural instructions and reference materials are handed to <a href="context.html#module-context">Context Manager</a> to be selected on demand into the current turn's input. The loader itself neither registers new tools nor auto-executes scripts inside a Skill. Once the model reads the instructions, any external action still goes out as a normal <code>ToolCall</code> through existing tools (such as <code>bash</code> running a bundled CLI/script, or an MCP tool) and passes through <a href="tools.html#module-tools">Tools</a> and <a href="policy.html#module-policy">Policy</a>.</li>
 <li><strong>Hooks / Middleware → Runner</strong>: Lifecycle callbacks register at designated points in <a href="loop.html#module-loop">Runner</a>; if a callback rewrites tool arguments, those arguments must pass through schema validation and <a href="policy.html#module-policy">Policy</a> authorization again.</li>
 <li><strong>MCP External Tools → Tools</strong>: Adapted by <a href="tools.html#module-tools">Tools</a> into unified internal <code>ToolSpec</code> declarations and subjected to the exact same Policy permission checks before execution.</li>
 <li><strong>Failure isolation posture</strong>: Ordinary observability callbacks can degrade with a warning on failure, whereas control callbacks that guard against dangerous actions must fail closed (block execution) if they error out.</li>
-</ul><figure class="am-diagram am-flow"><img class="lesson-svg" src="../../assets/diagrams/module-extensions-collaboration.svg" width="920" height="540" alt="Three extension categories inside the Extension Loader (Skills, Hooks/Middleware, MCP external tools) point directly to Context Manager, Runner, and Tools, converging at Policy." loading="lazy"><figcaption>Inside the Extension Loader, each extension type points directly to its target core module: Skills ➔ Context Manager, Hooks/Middleware ➔ Runner, and MCP external tools ➔ Tools, converging at Policy.</figcaption></figure></div></div></section>
+</ul><figure class="am-diagram am-flow"><img class="lesson-svg" src="../../assets/diagrams/module-extensions-collaboration.svg" width="940" height="585" alt="Three extension categories inside the Extension Loader (Skills, Hooks/Middleware, MCP external tools) point directly to Context Manager, Runner, and Tools; at runtime, tool calls initiated by the model after reading a Skill loop back into Tools and Policy." loading="lazy"><figcaption>At load time each extension plugs into its target module: Skills ➔ Context Manager, Hooks/Middleware ➔ Runner, and MCP external tools ➔ Tools; at runtime, tool calls triggered after reading a Skill (dashed loop) still converge on Tools and Policy.</figcaption></figure></div></div></section>
 
 <section class="lesson-section" id="module-extensions-p1-panel-C"><h3>3. Comparing 3 Loading Approaches for Skills</h3><div class="lesson-body"><div class="am-md"><h4>A. Always-On Full Skill Bodies</h4>
 <ul>
@@ -41,6 +41,45 @@
 <li><strong>How it works</strong>: For large Skill collections, retrieve candidate Skills by task query first, then verify applicability, version, and dependencies before loading.</li>
 <li><strong>Best for</strong>: Large domain Skill repositories; requires maintaining a search index and preventing near-duplicate Skills from injecting contradictory rules.</li>
 </ul>
+</div>
+<div class="example-box am-md">
+<h4>Walkthrough: How Do Real-World Skills (e.g., Feishu / DingTalk) Interact with Tools?</h4>
+<p>Readers often wonder: if Skills only plug into <code>Context Manager</code>, how can a <strong>Feishu (Lark) or DingTalk Skill</strong> actually read docs or send group messages without touching <code>Tools</code>?</p>
+<p>They <em>do</em> reach <code>Tools</code>—just not by registering a brand-new tool directly during Skill loading. Instead, the model reads the Skill instructions first and then calls an existing host tool at runtime. A typical local Feishu Skill looks like this on disk:</p>
+<figure class="am-codeblock"><figcaption class="am-code-head"><span class="am-code-title"></span><span class="am-code-lang">text</span></figcaption><pre class="am-code"><code data-lang="text">skills/feishu/
+  SKILL.md          Frontmatter holds name &amp; description; body documents CLI usage
+  scripts/
+    feishu_cli.py   CLI script calling the Feishu API (or wrapping an installed lark-cli)
+</code></pre></figure>
+<p>Here <code>ToolRegistry</code> has <strong>no</strong> dedicated <code>feishu_send_msg</code> tool—only generic built-in tools such as <code>read_file</code> and <code>bash</code>. Execution unfolds in 3 steps:</p>
+<ol>
+<li><strong>Before the conversation starts (Metadata only, no Tools touched)</strong>:
+  <ul>
+  <li><em>(System action)</em>: <code>Context Manager</code> scans <code>skills/</code> and injects only each Skill's <code>name</code> and <code>description</code> into the prompt (e.g., <code>feishu</code>: read/write Feishu docs and send group messages; guide at <code>skills/feishu/SKILL.md</code>). The body stays unloaded.</li>
+  </ul>
+</li>
+<li><strong>Turn 1 (Model reads the manual on demand)</strong>:
+  <ul>
+  <li><strong>User</strong>: "Send a Feishu message to the Eng group: meeting at 5 PM today."</li>
+  <li><strong>Model</strong>: Matches <code>feishu</code> from the directory and calls <code>read_file("skills/feishu/SKILL.md")</code> (or a dedicated <code>load_skill</code> wrapper) to read the exact instructions.</li>
+  <li><em>(System action)</em>: Returns the body of <code>SKILL.md</code>, which specifies the command format: <code>python skills/feishu/scripts/feishu_cli.py send --group &lt;name&gt; --text &lt;body&gt;</code>.</li>
+  </ul>
+</li>
+<li><strong>Turn 2 (Model invokes the CLI via <code>Tools</code>)</strong>:
+  <ul>
+  <li><strong>Model</strong>: Follows the guide and issues a tool call to the existing generic tool: <code>bash("python skills/feishu/scripts/feishu_cli.py send --group 'Eng' --text 'meeting at 5 PM today'")</code>.</li>
+  <li><em>(System action)</em>: The call flows through the standard <code>Runner → Tools → Policy</code> validation, authorization, and execution pipeline, returning the real Feishu API receipt to the model.</li>
+  <li><strong>Model</strong>: Confirms to the user based on the real receipt.</li>
+  </ul>
+</li>
+</ol>
+<div class="am-callout">
+<div class="am-callout-title">Quick Distinction: Pure Skill (CLI) vs. MCP + Skill (Plugin Bundle)</div>
+<ul>
+<li><strong>Pure Skill (CLI / script pattern)</strong>: <code>Tools</code> only exposes a generic <code>bash</code> tool; the Skill lives in <code>Context</code> and teaches the model <em>which command to run</em>, indirectly reaching <code>Tools</code> at runtime.</li>
+<li><strong>MCP + Skill combination (Plugin bundle)</strong>: When paired with a Feishu/DingTalk MCP Server (see Section 7), MCP registers dedicated typed tools (e.g., <code>feishu_send_msg</code>) directly into <code>Tools</code> and manages OAuth, while the accompanying Skill stays in <code>Context</code> to teach business workflows and guardrails (such as looking up <code>chat_id</code> first or confirming before broadcasting).</li>
+</ul>
+</div>
 </div></div>
 </section>
 <section class="lesson-section" id="module-extensions-p1-panel-D"><h3>4. Comparing 3 Implementation Patterns for Hooks &amp; Middleware</h3><div class="lesson-body"><div class="am-md"><h4>A. In-Process Function Callbacks</h4>

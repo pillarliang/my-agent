@@ -1217,3 +1217,12 @@ figure.am-codeblock.code-card {
 @media print {
   .page-toc { display: none !important; }
 }
+
+/* 实战拆解 / 具体案例卡片：用柔和的浅暖底色与主干原理正文拉开层次。 */
+.example-box{margin:24px 0;padding:20px 24px;background:#fdf9ec;border:1px solid #f3e1b6;border-inline-start:4px solid #e09f24;border-radius:10px;box-shadow:0 1px 4px rgba(217,119,6,.05)}
+.example-box>h4:first-child{margin-top:0;color:#92400e}
+.example-box :not(pre)>code{background:#ffffff;border:1px solid #f0e2be}
+.example-box .am-callout{margin-top:16px;background:#eff6ff;border-color:#bfdbfe}
+html[data-mode="dark"] .example-box{background:#2d2009;border-color:#92400e;border-inline-start-color:#f59e0b}
+html[data-mode="dark"] .example-box>h4:first-child{color:#fcd34d}
+html[data-mode="dark"] .example-box :not(pre)>code{background:#18181b;color:#f4f4f5;border-color:#78350f}
