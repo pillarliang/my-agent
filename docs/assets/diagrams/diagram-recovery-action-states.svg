@@ -84,7 +84,7 @@ svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helve
   <path class="am-edge" d="M470,262 V314" marker-end="url(#action-state-arrow)"/>
   <g class="am-edge-label">
     <rect x="365" y="278" width="210" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
-    <text x="470" y="288" text-anchor="middle" dominant-baseline="central" fill="#1d5fbf">[冷启动 resume_task 启动探查]</text>
+    <text x="470" y="288" text-anchor="middle" dominant-baseline="central" fill="#1d5fbf">[重启后 resume_task 启动探查]</text>
   </g>
 
   <!-- 7. 判定网关 -> 分支 A (物证匹配 -> completed) -->

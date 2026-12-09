@@ -8,137 +8,92 @@
 <div class="layout"><aside class="sidebar"><a class="brand" href="../tutorial.html#overview">Learn Agent<small>通用 Agent / Harness 架构与实现</small></a><details id="chapter-menu" open><summary>展开 / 收起目录</summary><div class="menu-body"><label for="chapter-search" class="sr-only">查找章节</label><input class="nav-search" id="chapter-search" type="search" placeholder="查找章节标题" autocomplete="off"><div class="search-count" id="search-count" aria-live="polite"></div><nav aria-label="教程目录"><a class="chapter-link" href="../tutorial.html#overview" data-chapter="overview">开始阅读</a><a class="chapter-link" href="../tutorial.html#system-map" data-chapter="system-map">系统模块全景</a><a class="chapter-link" href="../en/tutorial.html#overview">🌐 English Version</a><div class="nav-group-title">一、Harness 核心模块</div><a class="chapter-link" href="loop.html#module-loop" data-chapter="module-loop">Loop / Runner：控制一次任务怎样继续和停止</a><a class="chapter-link" href="model.html#module-model" data-chapter="module-model">Model：适配模型服务与通信协议</a><a class="chapter-link" href="tools.html#module-tools" data-chapter="module-tools">Tools：执行模型提出的工具调用</a><a class="chapter-link" href="policy.html#module-policy" data-chapter="module-policy">Policy：在执行前检查操作权限</a><a class="chapter-link" href="state.html#module-state" data-chapter="module-state">Session / State：管理会话与执行记录</a><a class="chapter-link" href="context.html#module-context" data-chapter="module-context">Context Manager：组织本次发给模型的内容</a><a class="chapter-link" href="interfaces.html#module-interfaces" data-chapter="module-interfaces">Interfaces：用户交互入口与实时通信协议</a><div class="nav-group-title">二、可靠性与工程质量</div><a class="chapter-link" href="#module-recovery" data-chapter="module-recovery">Recovery：中断检查点、异常容错与安全恢复</a><a class="chapter-link" href="observability.html#module-observability" data-chapter="module-observability">Observability：运行时全链路观测与追踪</a><a class="chapter-link" href="evaluation.html#module-evaluation" data-chapter="module-evaluation">Evaluation：Agent 任务评测与沙箱断言</a><div class="nav-group-title">三、进阶能力与扩展</div><a class="chapter-link" href="memory.html#module-memory" data-chapter="module-memory">Memory：选择跨会话保留的知识</a><a class="chapter-link" href="extensions.html#module-extensions" data-chapter="module-extensions">Extensions：接入 Skills、Hooks 和外部工具</a><a class="chapter-link" href="orchestration.html#module-orchestration" data-chapter="module-orchestration">Orchestration：安排多个 Agent 分工与协作</a><div class="nav-group-title">四、前沿探索与架构参考</div><a class="chapter-link" href="../reference/super-agent-design.html#super-agent-design" data-chapter="super-agent-design">Super-agent 设计探索：迈向更自主的 Agent 系统</a><a class="chapter-link" href="../reference/architecture-agent-harness.html#architecture-agent-harness" data-chapter="architecture-agent-harness">当前最小骨架与未来模块蓝图</a><a class="chapter-link" href="../reference/research.html#reference-research" data-chapter="reference-research">方案依据：源码样本与官方资料</a><a class="chapter-link" href="../reference/validation.html#reference-validation" data-chapter="reference-validation">本地检查与验证范围</a><a class="chapter-link" href="../reference/glossary.html#reference-glossary" data-chapter="reference-glossary">术语与图例</a><details class="nav-legacy-details"><summary>📁 实践演进档案（阶段 0–8）</summary><a class="chapter-link" href="../stages/stage-0.html#stage-0" data-chapter="stage-0">阶段 0：跑通独立的最小 Agent Loop</a><a class="chapter-link" href="../stages/stage-1.html#stage-1" data-chapter="stage-1">阶段 1：拆分单文件，定义模块接口</a><a class="chapter-link" href="../stages/stage-2.html#stage-2" data-chapter="stage-2">阶段 2：用 Policy 控制动作权限</a><a class="chapter-link" href="../stages/stage-3.html#stage-3" data-chapter="stage-3">阶段 3：会话与记录</a><a class="chapter-link" href="../stages/stage-4.html#stage-4" data-chapter="stage-4">阶段 4：上下文管理与预算</a><a class="chapter-link" href="../stages/stage-5.html#stage-5" data-chapter="stage-5">阶段 5：用 Memory 跨会话复用项目知识</a><a class="chapter-link" href="../stages/stage-6.html#stage-6" data-chapter="stage-6">阶段 6：长任务支撑：大输出暂存与历史摘要</a><a class="chapter-link" href="../stages/stage-7.html#stage-7" data-chapter="stage-7">阶段 7：中断后怎样安全继续</a><a class="chapter-link" href="../stages/stage-8.html#stage-8" data-chapter="stage-8">阶段 8：按需求增加入口、扩展与编排</a></details></nav></div></details></aside>
 <main class="content"><div class="reading"><p class="reading-rule"><a href="../tutorial.html#overview">← 教程总目录</a> · <a href="../stages/stage-7.html#stage-7">阶段 7 实践</a></p><article class="chapter" id="module-recovery">
 <header class="chapter-header"><span class="kind">模块原理与方案</span><h2>Recovery：中断检查点、异常容错与安全恢复</h2></header>
-<div class="am-md"><p>在 Agent 执行真实长任务的过程中，遇到异常报错与物理中断是必然发生的现实。一套健全的容错与恢复体系，本质上是由四个核心问题推导而成的全景闭环：</p>
-<ul>
-<li><strong>发生什么错误（错误类型）</strong>：是进程完好时的代码与业务异常（在线故障），还是宿主机断电、OOM、强制杀进程等系统猝死（离线崩溃）？</li>
-<li><strong>在何时发生（生命周期位置）</strong>：是发生在单步循环内部的参数解析与工具执行点，还是发生在跨越进程与外部世界交互的临界断点？</li>
-<li><strong>现场如何记录（状态载体）</strong>：是在会话历史中追加错误观察回执，还是在会话文件外独立固化检查点（Checkpoint）与物理物证（Evidence）？</li>
-<li><strong>如何分流恢复（恢复策略）</strong>：是在内存热循环中引导模型自我纠错或框架自动退避，还是在冷启动时按四步管线核验物证并断点续跑？</li>
-</ul>
-<p>本章围绕上述全景链条展开系统推导。代码实践与测试注入见<a href="../stages/stage-7.html#stage-7">阶段 7：中断后怎样安全继续</a>。</p></div>
+<div class="am-md"><p>Agent 执行真实长任务时，异常报错与进程中断都是常态。一套可靠的容错与恢复机制，本质上围绕四个问题展开：<strong>出了什么错、卡在哪个环节/断点、现场怎么留底、下一步怎么恢复</strong>。由于“进程还活着”与“进程突然崩溃”面对的前提完全不同，Recovery 需要先把问题拆成两条独立主线——进程没挂时的<strong>运行中在线自愈</strong>（边跑边在代码里现场处理），以及进程猝死后的<strong>崩溃后重启恢复</strong>（内存已清零，重启新进程后靠磁盘检查点与外部物证接着跑），再在两条主线里分别回答这四个问题（落地实验与故障注入见<a href="../stages/stage-7.html#stage-7">阶段 7：中断后怎样安全继续</a>）。</p></div>
 
-<section class="lesson-section" id="module-recovery-p1-panel-A"><h3>1. 问题起点：为什么保存了历史还不等于能安全恢复？</h3><div class="lesson-body"><div class="am-md">
-<p>默认情况下，普通的 Agent 会话记录仅负责按顺序追加写入消息（如用户提问、模型响应、工具回执）。但在生产长任务中，进程可能因断电、OOM（内存耗尽）、超时或宿主机重启在中途突然死亡。考虑以下典型场景：</p>
+<section class="lesson-section" id="module-recovery-cutpoints"><h3>1. 问题起点与全景分流：先分清“进程活着”还是“进程猝死”</h3><div class="lesson-body"><div class="am-md">
+<h4 id="module-recovery-p1-panel-A">1.1 为什么“保存了聊天历史”还不等于能安全恢复？</h4>
+<p>普通的会话记录只按顺序追加写入消息（用户提问、模型响应、工具回执）。但在生产长任务中，进程可能因断电、OOM（内存耗尽）或宿主机重启突然死亡。考虑以下场景：</p>
 <ul>
-<li><strong>用户</strong>：“帮我生成一份审计报告 <code>audit.log</code>，并调用支付接口完成服务续费。”</li>
-<li><strong>模型</strong>：提出调用 <code>write_file(path="audit.log", content="...")</code>。</li>
-<li><em>（系统动作：底层文件已在物理磁盘写入成功，或外部支付网关已成功扣款）</em></li>
-<li><em>（意外中断：在程序将执行回执写入 JSONL 日志之前，物理机断电或进程因 OOM 突然被系统强杀）</em></li>
+<li><strong>用户</strong>：“帮我生成一份审计报告 <code>reports/audit.log</code>，并调用支付接口完成 10 元服务续费。”</li>
+<li><strong>模型</strong>：提出调用 <code>write_file(path="reports/audit.log", content="...")</code>。</li>
+<li><em>（系统动作：底层文件已在物理磁盘写入成功，或外部支付网关已完成扣款）</em></li>
+<li><em>（意外中断：程序还没把执行回执写入 JSONL 日志，物理机断电或进程因 OOM 被系统强杀）</em></li>
 <li><em>（系统重启）</em></li>
 </ul>
-<p>如果此时仅依据日志记录进行“无脑重放”，日志中只有“模型发起调用”而没有回执，系统会误以为动作从未执行过，从而再次发起写文件或再次调用扣费接口——<strong>导致磁盘文件被二次篡改破坏，或产生灾难性的重复扣款！</strong></p>
-<p>要实现安全恢复，系统必须将三类数据物理分离：</p>
-<div class="am-table-wrap"><table>
-<thead>
-<tr>
-<th>数据对象</th>
-<th>存储内容</th>
-<th>在恢复流程中的核心作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>会话记录（Transcript）</strong></td>
-<td>用户提问、模型完整回答与工具观察回执</td>
-<td>证明对话中“说过什么、发生过什么”，供模型生成下一轮上下文与人工回溯排查。</td>
-</tr>
-<tr>
-<td><strong>执行检查点（Checkpoint）</strong></td>
-<td>当前任务停在哪个 Step、待确认动作标识与生命周期指针</td>
-<td>记录“推进到了哪一步”，是崩溃重启后的定位锚点，防止重头盲目计算。</td>
-</tr>
-<tr>
-<td><strong>动作执行物证（Receipt / Evidence）</strong></td>
-<td>物理磁盘状态（时间戳、哈希）或外部 API 幂等状态查询回执</td>
-<td>核对“动作是否在物理世界真实生效”，解决网络超时和日志缺失时的状态不确定性。</td>
-</tr>
-</tbody>
-</table></div>
-</div></div></section>
+<p>如果重启后只拿会话日志从头重放，日志里只有“模型发起调用”却没有回执，程序会误以为动作从未发生，从而再次写文件或再次扣款——<strong>导致已有文件被重复覆盖破坏，甚至引发重复扣费事故。</strong></p>
 
-<section class="lesson-section" id="module-recovery-cutpoints"><h3>2. 全景辨析：热循环在线自愈 vs 冷启动离线恢复</h3><div class="lesson-body"><div class="am-md">
-<p>当任务在执行中遇到问题时，首先必须辨析：<strong>进程本身是否依然存活？</strong></p>
-<p>在工程实现中，开发者极易将“工具执行报错”与“系统崩溃断点”混为一谈。<strong>它们是两个完全正交的维度，对应两条截然不同的容错主线：</strong></p>
+<h4>1.2 用四个核心问题，切分两条容错主线</h4>
+<p>工程实现中最容易踩的坑，是把“工具执行报错”和“进程突然崩溃”混为一谈。面对异常时，第一步必须先判断：<strong>进程本身是否还活着？</strong> 这直接把容错体系拆成两条独立主线，而上面四个核心问题在两条主线下的落点截然不同：</p>
 <div class="am-table-wrap"><table>
 <thead>
 <tr>
-<th>比较维度</th>
-<th>热循环在线自愈（Hot-Loop Fault Tolerance）</th>
-<th>冷启动离线恢复（Cold-Start Crash Recovery）</th>
+<th>核心问题</th>
+<th>主线一：运行中在线自愈<br><em>（进程活着，边跑边处理）</em></th>
+<th>主线二：崩溃后重启恢复<br><em>（进程猝死，重启后查现场续跑）</em></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>物理状态</strong></td>
-<td><strong>进程完好存活</strong>，执行遇到预期或未预期的报错。</td>
-<td><strong>进程突然死亡</strong>（断电、OOM、SIGKILL），内存数据全丢。</td>
+<td><strong>出了什么错</strong><br><em>（进程还活着，还是已崩溃）</em></td>
+<td><strong>进程完好存活</strong>，代码内的 <code>try...except</code> 可捕获的在线故障（参数错误、业务失败、权限拒绝、429 限流、死循环）。</td>
+<td><strong>进程突然死亡</strong>（断电、OOM、<code>SIGKILL</code>），内存数据全部丢失，代码无法捕获。</td>
 </tr>
 <tr>
-<td><strong>能否捕获</strong></td>
-<td>代码内的 <code>try...except</code> 可以直接捕获并处理。</td>
-<td><strong>无法被代码捕获</strong>，控制权直接交还给操作系统。</td>
+<td><strong>卡在哪个环节 / 断点</strong><br><em>（出错或中断的位置）</em></td>
+<td>发生在单步循环内部的 6 个环节（上下文预算、模型通信、协议解析、Policy 审查、工具执行、循环收敛）。</td>
+<td>发生在 Harness 与物理世界交互的 4 个临界断点（派发前、执行中、回执未落盘前、下一轮模型请求前）。</td>
 </tr>
 <tr>
-<td><strong>发生位置</strong></td>
-<td>发生在工具函数内部、参数校验层或外部 API 通信层。</td>
-<td>发生在 Harness 生命周期与外部世界的交界临界点。</td>
+<td><strong>现场怎么留底</strong><br><em>（靠什么记录和核实状态）</em></td>
+<td>包装为 <code>ToolResult(is_error=True)</code> 追加写入当前会话记录，或触发退避耗尽时主动落盘挂起。</td>
+<td>在会话日志外独立持久化检查点（Checkpoint），重启后结合磁盘或外部 API 物理物证（Evidence）核实。</td>
 </tr>
 <tr>
-<td><strong>数据载体</strong></td>
-<td>包装为 <code>ToolResult(is_error=True)</code> 写入当前会话记录。</td>
-<td>独立持久化到外部检查点（Checkpoint）与物理物证。</td>
-</tr>
-<tr>
-<td><strong>处置策略</strong></td>
-<td><strong>在线闭环自愈</strong>：分类分级处置（模型修正、框架退避、熔断）。</td>
-<td><strong>离线安全接续</strong>：重启后加载 Checkpoint，核实物证后继续推进。</td>
+<td><strong>下一步怎么恢复</strong><br><em>（按情况分流处理）</em></td>
+<td><strong>在线分级自愈</strong>：按责任分流为模型自我纠错、Policy 阻断、框架透明退避或断路器熔断（非幂等外部调用超时同样先对账查实，绝不盲目重试）。</td>
+<td><strong>重启恢复四步管线</strong>：经专用恢复入口读取 Checkpoint，区分动作四态、核验物证、重审 Policy 后断点续跑。</td>
 </tr>
 <tr>
 <td><strong>核心风险</strong></td>
-<td>模型陷入死循环、无限重试烧干 Token、越权操作。</td>
-<td>盲目从头重做导致写文件被覆盖、重复扣款等非幂等副作用。</td>
+<td>模型陷入死循环、无限重试烧干 Token 预算、暴力重试越权操作。</td>
+<td>盲目从头重放导致写文件被覆盖、重复扣款等非幂等副作用。</td>
 </tr>
 </tbody>
 </table></div>
-<p>理清了这一核心辨析，整个容错体系的演进脉络便一目了然：</p>
-<ul>
-<li><strong>第 3 节（热自愈）</strong>：先解决进程存活时的在线容错——当工具调用失败时，什么时候让模型自愈重试？什么时候由框架自动退避？什么时候必须安全阻断？</li>
-<li><strong>第 4 节（冷恢复）</strong>：再解决进程猝死后的离线恢复——任务到底会在生命周期的哪些临界点崩溃？重启后怎样按标准化管线安全复原？</li>
-</ul>
-<figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-lifecycle.svg" width="940" height="550" alt="Agent 故障容错与中断恢复全景决策树：区分进程存活的热循环在线自愈与进程猝死的冷启动离线恢复" loading="lazy"><figcaption>故障容错与中断恢复全景决策树：先辨析进程物理存活状态，再分流为热循环在线自愈与冷启动离线恢复两条主线。</figcaption></figure>
+<figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-lifecycle.svg" width="940" height="550" alt="Agent 故障容错与中断恢复全景决策树：区分进程存活的运行中在线自愈与进程猝死的崩溃后重启恢复" loading="lazy"><figcaption>故障容错与中断恢复全景决策树：先判断进程是否还活着，再分流为运行中在线自愈与崩溃后重启恢复两条主线。</figcaption></figure>
 </div></div></section>
 
-<section class="lesson-section" id="module-recovery-tool-failure"><h3>3. 在线自愈机制：Agent 全系统各生命周期的故障矩阵与自愈策略</h3><div class="lesson-body"><div class="am-md">
-<p>很多开发者初学时会误以为“热循环在线自愈仅仅是处理工具执行报错”。<strong>实际上，在 Agent 完整的单步执行闭环中，故障可能发生在 6 个不同的关键生命周期层级。</strong>如果把所有错误都无脑抛给大模型重试，不仅会白白烧干 Token 预算，还会导致死循环或越权风险。</p>
+<section class="lesson-section" id="module-recovery-tool-failure"><h3>2. 主线一（进程存活）：在线故障矩阵与四级自愈策略</h3><div class="lesson-body"><div class="am-md">
+<p>进程存活时的在线故障，并不仅仅是“工具执行报错”。在 Agent 单步执行的完整闭环中，错误可能出现在 6 个不同环节。如果把所有报错一律抛给大模型重试，不仅会白白烧干 Token 预算，还会引发死循环或安全越权。</p>
 
-<h4>3.1 架构视角：基础设施底座 vs 工具生命周期的三大交互边界</h4>
-<p>如果从 Agent 执行循环的“交互边界”来审视，系统中的 6 大环节绝非孤立存在，而是清晰地分属于两大层次：</p>
+<h4>2.1 故障发生在哪：基础设施底座 vs 工具三大交互边界</h4>
+<p>从执行循环的交互边界来看，这 6 个环节分属两大层次：</p>
 <ul>
-<li><strong>基础设施与通信底座（环节 ①~②）</strong>：处于模型决策之前，解决“物理通道与容量供给”问题——发给模型前 Token 预算装不装得下（Context 裁剪与大输出折叠）、物理网络能不能连通供应商（网络重试与 429 退避）。</li>
-<li><strong>工具调用的全生命周期（环节 ③~⑥）</strong>：围绕模型使用工具展开，依次跨越三大交互边界：
+<li><strong>基础设施与通信底座（环节 ①~②）</strong>：位于模型决策之前，解决“容量与物理通路”问题——发给模型前上下文装不装得下（Context 裁剪与大输出暂存）、网络能不能连通模型服务（链路重试与 429 退避）。</li>
+<li><strong>工具调用的全生命周期（环节 ③~⑥）</strong>：围绕模型使用工具展开，依次跨越三大边界：
   <ul>
-    <li><strong>边界一：工具 ⟷ 大模型交互（环节 ③ 空间参数契约 + 环节 ⑥ 时间多轮收敛）</strong>：
+    <li><strong>边界一：工具 ⟷ 大模型交互（环节 ③ 参数契约 + 环节 ⑥ 多轮收敛）</strong>：
       <ul>
-        <li><em>空间维度（③ 意图与参数契约）</em>：模型在当下单步能否准确表达工具调用，有无 JSON 残缺、类型错误或幻觉工具名；</li>
-        <li><em>时间维度（⑥ 多轮时序收敛）</em>：模型在连续多轮中是否陷入思维僵局、参数打转或无休止重试，能否平稳收敛。</li>
+        <li><em>单步参数契约（③）</em>：模型能否准确生成调用指令，是否存在 JSON 残缺、类型错误或编造不存在的工具名；</li>
+        <li><em>多轮时序收敛（⑥）</em>：模型在连续多轮中是否陷入参数打转、工具互推或步数耗尽。</li>
       </ul>
     </li>
     <li><strong>边界二：工具 ⟷ Policy 安全策略（环节 ④ 规则守门）</strong>：
       <ul>
-        <li>哪怕模型意图合规、工具代码完好，在真正触碰物理世界前必须经受 Policy 的安全审查。Policy 享有“一票否决权（Fail-Closed）”，阻断越权路径与违规覆盖。</li>
+        <li>即便模型意图明确、工具代码正常，触碰真实资源前仍须经过 Policy 审查。Policy 享有“默认拒绝（Fail-Closed）”的一票否决权，阻断路径越界与违规覆盖。</li>
       </ul>
     </li>
-    <li><strong>边界三：工具 ⟷ 物理现实世界（环节 ⑤ 自身逻辑与宿主环境）</strong>：
+    <li><strong>边界三：工具 ⟷ 物理现实世界（环节 ⑤ 工具逻辑与宿主环境）</strong>：
       <ul>
-        <li>工具获准调用后，在操作系统和业务现实中执行遇到的摩擦：代码内部 Bug、目标文件物理不存在、外部命令非 0 退出或子进程卡死超时。</li>
+        <li>工具获准执行后，在操作系统与外部服务中遇到的现实失败：文件不存在、外部命令非 0 退出、工具代码内部 Bug 或子进程卡死超时。</li>
       </ul>
     </li>
   </ul>
 </li>
 </ul>
 
-<h4>3.2 Agent 全系统各环节故障全景矩阵</h4>
-<p>可靠的 Harness 必须按层级明确“故障发生在哪个环节、责任归谁、由谁来处置”：</p>
+<h4>2.2 Agent 全系统各环节故障全景矩阵</h4>
+<p>可靠的 Harness 必须按环节明确“出了什么错、根因是谁、该由谁处理”：</p>
 
 <div class="am-table-wrap"><table>
 <thead>
@@ -154,13 +109,13 @@
 <td><strong>① 上下文与预算管理</strong><br><em>(Context Manager)</em></td>
 <td>
   * 历史消息堆积导致 Token 溢出（Context Length Exceeded）<br>
-  * 工具返回几万行日志挤爆模型单次窗口极限
+  * 工具返回几万行日志撑爆模型窗口上限
 </td>
 <td>容量物理超限</td>
 <td>
-  <strong>Harness 自动裁剪与折叠</strong>：<br>
-  * 前置动态裁剪可选的已完成历史任务（保留必要 System 与当前任务）；<br>
-  * 对超大工具输出自动写入独立磁盘文件并摘要化（Offloading），不向模型硬塞巨量文本。
+  <strong>Harness 自动裁剪与暂存</strong>：<br>
+  * 前置裁剪可选的已完成历史任务（保护必要指令与当前任务）；<br>
+  * 对超大工具输出自动写入独立磁盘文件并摘要化（Offloading），不直接硬塞进上下文。
 </td>
 </tr>
 <tr>
@@ -173,21 +128,21 @@
 <td>基础设施链路抖动 /<br>配置致命错误</td>
 <td>
   <strong>框架透明指数退避 / 快速失败</strong>：<br>
-  * 链路抖动由底层客户端带抖动指数退避重试 2~3 次，<strong>不惊动模型、零消耗 Token</strong>；<br>
+  * 链路抖动由底层客户端带抖动指数退避重试 2~5 次，<strong>不惊动模型、零消耗 Token</strong>；<br>
   * 密钥或配置错误立即 Fail Fast 阻断并报警，绝不盲目重试。
 </td>
 </tr>
 <tr>
 <td><strong>③ 输出协议与解析层</strong><br><em>(Parser / Schema)</em></td>
 <td>
-  * 模型返回的 ToolCall JSON 残缺不全或格式错误<br>
-  * 模型凭空编造不存在的工具名（Unknown Tool）<br>
+  * 模型返回的 ToolCall JSON 残缺或格式错误<br>
+  * 模型编造不存在的工具名（Unknown Tool）<br>
   * 必填参数缺失或类型错误（Schema 校验失败）
 </td>
 <td>模型输出格式幻觉与协议偏差</td>
 <td>
   <strong>格式报错喂回 Observation（模型自愈）</strong>：<br>
-  * Harness 捕获解析异常，包装成清晰的语法与结构指引（如“缺失必填参数 path，期望类型为 string”）；<br>
+  * Harness 捕获解析异常，包装成清晰的参数修正提示（如“缺失必填参数 path，期望类型为 string”）；<br>
   * 模型在下一轮依据错误提示自主纠错。
 </td>
 </tr>
@@ -195,92 +150,196 @@
 <td><strong>④ 安全策略审查层</strong><br><em>(Policy Enforcement)</em></td>
 <td>
   * 模型试图越权读取工作区外的敏感路径（路径穿越）<br>
-  * 模型试图覆盖已有受保护的关键文件<br>
+  * 模型试图覆盖受保护的已有关键文件<br>
   * 高危动作人工审批超时（HITL TTL 超时）
 </td>
 <td>安全合规阻断</td>
 <td>
   <strong>默认拒绝并明确阻断（Fail-Closed）</strong>：<br>
-  * Policy 返回明确拒绝回执，<strong>禁止模型反复发起暴力重试</strong>，要求其向用户如实解释或换合规路径；<br>
-  * 审批超时自动作废，防止任务挂死。
+  * Policy 返回明确拒绝回执，<strong>禁止模型反复暴力重试</strong>，迫使其向用户解释或改走合规路径；<br>
+  * 审批超时自动作废，防止任务长期挂死。
 </td>
 </tr>
 <tr>
 <td><strong>⑤ 工具执行与运行层</strong><br><em>(Tool Execution)</em></td>
 <td>
-  * 受控业务报错（文件不存在、命令非 0 退出）<br>
-  * 工具代码内部未捕获的 Bug（非受控崩溃）<br>
-  * 执行外部子进程或 Shell 命令挂死卡住
+  * 受控业务报错（文件不存在、支付余额不足、命令非 0 退出）<br>
+  * 外部 API 调用网络超时或返回 5xx（结果未知）<br>
+  * 工具代码内部未捕获的 Bug（非受控异常）<br>
+  * 执行外部子进程或 Shell 命令卡死超时
 </td>
-<td>业务现实失败 /<br>工具环境异常</td>
+<td>业务现实失败 /<br>外部结果未知 /<br>工具环境异常</td>
 <td>
-  <strong>结构化回执喂回 / 防御罩捕获 / 超时强杀</strong>：<br>
-  * 受控失败包装为 <code>ToolResult(is_error=True)</code> 喂回模型；<br>
-  * 工具顶层捕获非致命异常，防止整个 Agent 崩溃；<br>
-  * 外部进程施加 Timeout 硬限制，超时直接强杀。
+  <strong>结构化回执喂回 / 幂等对账 / 顶层捕获 / 超时强杀</strong>：<br>
+  * 明确的受控业务失败包装为 <code>ToolResult(is_error=True)</code> 喂回模型；<br>
+  * 非幂等外部接口超时严禁盲目重试，先按“幂等键 + 对账探查”核实结果（见 2.4）；<br>
+  * 工具顶层捕获非致命异常，避免单个工具拖垮整个进程；<br>
+  * 外部子进程施加硬超时限制，超时直接强杀。
 </td>
 </tr>
 <tr>
 <td><strong>⑥ 循环流转与收敛控制</strong><br><em>(Loop Controller)</em></td>
 <td>
-  * 模型陷入死胡同，连续多次传入相同错误参数<br>
-  * 工具 A 与工具 B 之间互相推诿打转（Ping-Pong）<br>
+  * 模型陷入僵局，连续多次传入相同错误参数<br>
+  * 工具 A 与工具 B 之间来回打转（Ping-Pong）<br>
   * 步数达到上限仍无结论（Max Steps Exceeded）
 </td>
 <td>模型思维僵局与发散失控</td>
 <td>
   <strong>断路器熔断介入（Circuit Breaker / HITL）</strong>：<br>
-  * 连续失败计数或指纹重复达到阈值立即熔断；<br>
+  * 连续失败计数或调用指纹重复达到阈值立即熔断；<br>
   * 任务置为 <code>paused_for_human</code> 挂起等待人工，防止无限烧钱。
 </td>
 </tr>
 </tbody>
 </table></div>
 
-<h4>3.3 运行时自愈的四级处置矩阵：什么时候让模型重试？</h4>
-<p>从上述全景可以看到，系统绝不是“只要出错就找大模型”，而是严格遵循<strong>分级分层治理</strong>原则：</p>
+<h4>2.3 如何分流处置：在线自愈的四级策略</h4>
+<p>面对上述 6 个环节的报错，系统绝不能“只要出错就丢给大模型”，而是严格按四级策略分流处置：</p>
 
 <ul>
 <li><strong>模式 1：模型自主纠错（Model Self-Correction）</strong>
   <ul>
     <li><em>适用场景</em>：参数校验失败、JSON 格式残缺、工具名写错、文件不存在等受控业务报错。</li>
-    <li><em>底层机理</em>：Harness 捕获错误并结构化包装为 <code>ToolResult(is_error=True, content="...")</code>，作为 Observation 追加写入上下文。大模型凭借自然语言理解能力，在下一轮自动纠正参数或尝试备选工具。</li>
+    <li><em>处理方式</em>：Harness 捕获错误并包装为 <code>ToolResult(is_error=True, content="...")</code>，作为 Observation 追加写入上下文，让模型在下一轮自主修正参数或切换方案。</li>
   </ul>
 </li>
 <li><strong>模式 2：安全明确阻断（Policy Denied，严禁重试）</strong>
   <ul>
-    <li><em>适用场景</em>：违反安全边界的越权访问、覆盖保护文件或审批超时。</li>
-    <li><em>底层机理</em>：Policy 判定拒绝后直接生成拦截回执，明确告知“已被系统安全策略阻断”。系统禁止模型在同一轮中反复暴力重试相同操作，迫使其向用户解释或调整任务方向。</li>
+    <li><em>适用场景</em>：越权访问、覆盖保护文件或高危审批超时。</li>
+    <li><em>处理方式</em>：Policy 拒绝后直接生成拦截回执，明确告知“已被安全策略阻断”，禁止模型在同一轮反复暴力重试相同操作，迫使其向用户说明或调整路径。</li>
   </ul>
 </li>
 <li><strong>模式 3：框架透明退避（Framework Backoff，不惊动模型）</strong>
   <ul>
-    <li><em>适用场景</em>：调用模型自身接口或外部 API 时发生的偶发网络抖动、HTTP 429 限流或 503 临时不可用。</li>
-    <li><em>底层机理</em>：完全由底层网络客户端或 Harness 框架层执行<strong>带抖动的指数退避（Exponential Backoff with Jitter）</strong>自动重试 2~5 次。物理链路故障属于基础设施问题，绝不能浪费昂贵的模型 Token 和有限的上下文窗口去让模型重新推导。若重试耗尽仍持续限流，则不能在进程内无限死等，而应转入<strong>持久化挂起与延迟续跑</strong>（见下文 3.4）。</li>
+    <li><em>适用场景</em>：调用模型接口或只读/幂等外部 API 时的偶发网络抖动、HTTP 429 限流或 503 临时不可用。</li>
+    <li><em>处理方式</em>：由底层客户端或 Harness 执行<strong>带抖动的指数退避（Exponential Backoff with Jitter）</strong>自动重试 2~5 次。基础设施链路问题绝不该消耗模型 Token；若重试耗尽仍持续限流，则转入下文的<strong>持久化挂起与延迟续跑</strong>。</li>
+    <li><em>安全边界</em>：若是非幂等外部写操作（如支付扣款、创建订单）发生网络超时或 <code>5xx</code>，则<strong>不能直接套用无脑退避重发</strong>，必须先走 2.4 的“幂等键 + 对账探查”。</li>
   </ul>
 </li>
 <li><strong>模式 4：断路器熔断介入（Circuit Breaker，人工介入 HITL）</strong>
   <ul>
-    <li><em>适用场景</em>：模型产生逻辑僵局，连续 3 次传入完全相同的错误参数，或在两个工具间无限来回打转。</li>
-    <li><em>底层机理</em>：触发 Loop 断路器，强行打断死循环，将任务状态置为 <code>paused_for_human</code>（暂停并告警等待人工干预），坚决防止无限消耗上下文预算与算力账单。</li>
+    <li><em>适用场景</em>：模型连续多次传入相同错误参数，或在两个工具间无限来回打转。</li>
+    <li><em>处理方式</em>：触发 Loop 断路器强行中止循环，将任务状态置为 <code>paused_for_human</code> 并告警等待人工干预，避免上下文预算与算力费用被无限消耗。</li>
   </ul>
 </li>
 </ul>
 
-<h4 id="module-recovery-suspend-cancel">3.4 退避耗尽与主动取消：从“在线自愈”到“持久化状态边界”</h4>
-<p>在真实长任务中，任务停止推进并不只有“进程 OOM 猝死”一种情况。还存在两类高频且容易混淆的<strong>受控中断</strong>：</p>
+<h4 id="module-recovery-tool-timeout">2.4 外部工具的副作用分级与在线超时处置</h4>
+<p>判断是否能安全重试一个外部工具，不能只看“进程活没活着”，更要看<strong>工具本身的副作用性质</strong>。按重试风险由低到高，外部工具分为三档：</p>
+
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>副作用级别</th>
+<th>典型例子</th>
+<th>重试风险</th>
+<th>在线出错 / 超时的处理策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 只读无副作用</strong><br>（<code>read_only</code>）</td>
+<td><code>read_file</code>、<code>search_text</code>、查询数据库或天气</td>
+<td>天然幂等，不改外部世界，几乎无重试风险</td>
+<td>网络超时可由框架退避重试；重审 Policy 权限后可随时重跑。</td>
+</tr>
+<tr>
+<td><strong>2. 有副作用但幂等</strong><br>（<code>idempotent_write</code>）</td>
+<td>覆盖写文件 <code>write_file("a.txt", "hello")</code>、按唯一 ID 做 <code>PUT</code> / Upsert</td>
+<td>重复执行终态一致，但存在“并发被他人修改后误覆盖”的隐患</td>
+<td>重试前尽量校验文件哈希或版本号（CAS / ETag），避免覆盖期间发生的外部改动。</td>
+</tr>
+<tr>
+<td><strong>3. 有副作用且非幂等</strong><br>（<code>non_idempotent</code>）</td>
+<td>支付扣款 <code>charge_card</code>、创建订单、发邮件、追加日志</td>
+<td><strong>极高危</strong>：执行 2 次会造成双倍扣款、重复发信等真实事故</td>
+<td><strong>严禁盲目重试，也严禁把原始超时报错直接交给模型重调！</strong>必须事前绑定幂等键、超时后先查账再分流。</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>此外还需区分<strong>同步短任务</strong>与<strong>异步长任务</strong>（如云端构建、微调作业）：异步任务提交后会返回句柄 <code>job_id</code>，后续应转为 <code>running</code> 状态按节奏轮询或等回调，而不是重新提交一份新任务。</p>
+
+<p>以生产中最典型的<strong>“进程存活时调用支付接口网络超时”</strong>为例——<strong>不仅进程猝死会产生 <code>unknown</code>，在线调用非幂等接口超时同样会产生 <code>unknown</code></strong>（详见 <a href="tools.html#module-tools-p1-panel-F">Tools 幂等键与物证探查</a>）：</p>
+<ul>
+  <li><strong>事前准备（由 Harness 掌控幂等键）</strong>：调用 <code>charge_card(amount=100)</code> 前，先由 Policy 完成审批，再由 Harness 生成唯一 <code>idempotency_key="req_9527"</code> 并持久化到检查点。<strong>绝不能让模型自己生成幂等键</strong>——否则模型下一轮重试时会编出新 Key 导致重复扣款。</li>
+  <li><em>（发生明确业务拒绝，如 402 余额不足）</em>：明确知道钱没扣，不自动重试，直接将 <code>ToolResult(is_error=True, retryable=False)</code> 喂回模型，由模型向用户说明原因或请用户更换支付方式。</li>
+  <li><em>（发生网络超时或 5xx）</em>：客户端到达时限后<strong>主动断开原连接</strong>（不会原地死等），动作进入<strong>结果未知（<code>unknown</code>）</strong>——因为无法判断银行是根本没收到请求，还是已经扣款成功只是回执丢在路上。</li>
+  <li><strong>超时后的四路分流（先查账，再决定）</strong>：Harness 拿着同一个 <code>idempotency_key="req_9527"</code> 主动发起只读查单 <code>query_charge_status("req_9527")</code>：
+    <ul>
+      <li><strong>查实已扣款成功</strong>：直接合成成功回执补写入会话记录，跳过重试继续推进循环；</li>
+      <li><strong>查明确无此单</strong>：确认未发生，携带<strong>同一个 <code>idempotency_key</code></strong> 安全重发（服务端按 Key 兜底防重）；</li>
+      <li><strong>银行返回“处理中”</strong>：转为明确的异步 <code>running</code> 状态，后续轮询或等回调；</li>
+      <li><strong>查账接口也不通或网关不支持查单</strong>：绝不猜测、也不空占进程死等，立即置为 <code>paused_for_human</code> 挂起并告警，等待人工核对支付后台后裁决。</li>
+    </ul>
+  </li>
+</ul>
+
+<h4 id="module-recovery-suspend-cancel">2.5 受控中断与上下文对齐：限流挂起、主动取消与运行中插队</h4>
+<p>并非所有需要停止或转向的任务都是进程意外崩溃。在在线执行阶段，还有两类必须安全收口并对齐上下文的<strong>受控中断</strong>：</p>
 <ul>
 <li><strong>情形一：外部限流持续超限（退避耗尽 → 主动落盘挂起 → 延迟续跑）</strong>
-  <p>考虑以下典型生产场景：任务已耗时 3 分钟完成前 3 步工具调用，第 4 轮请求模型 API 时触发短期持续限流，指数退避重试 5 次后依然 429 失败，需要 10 分钟后再拉起继续执行：</p>
   <ul>
-    <li><em>（主动落盘挂起）</em>：Runner 捕获重试耗尽异常，将当前 <code>step_id</code>、已完成的工具结果、剩余预算与 <code>status: "suspended_retry"</code>（及 <code>resume_after</code> 唤醒时间）写入持久化 Checkpoint，立即释放当前 Worker 进程，绝不空占连接干等 10 分钟。</li>
-    <li><em>（延迟触发恢复）</em>：10 分钟后由外层调度器或延迟队列调用 <code>resume_task(run_id)</code>，直接复用已落盘的 Session 与 Checkpoint，跳过前 3 步已完成的工具调用，沿用剩余预算直接发起第 4 轮模型请求。</li>
+    <li><em>（背景）</em>：任务已耗时 3 分钟完成前 3 步工具调用，第 4 轮请求模型 API 时触发持续限流，指数退避重试 5 次仍返回 429，需要 10 分钟后再继续。</li>
+    <li><em>（主动落盘挂起）</em>：Runner 捕获重试耗尽异常，将当前 <code>step_id</code>、已完成工具结果、剩余预算与 <code>status: "suspended_retry"</code>（含 <code>resume_after</code> 唤醒时间）写入持久化 Checkpoint，立即释放 Worker 进程，绝不空占连接干等 10 分钟。</li>
+    <li><em>（延迟触发恢复）</em>：10 分钟后由外层调度器调用 <code>resume_task(run_id)</code>，直接复用已落盘的 Session 与 Checkpoint，跳过前 3 步已完成调用，直接发起第 4 轮模型请求。</li>
   </ul>
 </li>
-<li><strong>情形二：用户主动点击取消（受控终止，不可自动续跑）</strong>
-  <p>当用户主动点击“停止”时，取消信号需沿“模型流式生成 → 工具调度队列 → 工具底层执行”安全收尾（详见 <a href="tools.html#module-tools-cancellation">Tools 取消信号传播</a> 与 <a href="interfaces.html#module-interfaces-p1-panel-F">Interfaces 诚实表达取消状态</a>）。与崩溃或限流挂起不同，用户取消属于<strong>不可自动续跑的终态（<code>cancelled</code>）</strong>——恢复引擎在扫描未完成任务时必须严格跳过 <code>cancelled</code> 状态，绝不能把用户叫停的任务误当成崩溃任务重新拉起。</p>
+<li><strong>情形二：用户点击“停止”或发新消息打断（协作式取消、原子写边界与协议闭合）</strong>
+  <p>考虑生产中最典型的并发打断场景：</p>
+  <ul>
+    <li><strong>模型</strong>：在一轮中连续提出两步工具调用——先 <code>update_order_status(order_id="8801", status="shipped")</code>（写库），再 <code>send_email(to="vip@example.com", ...)</code>（发邮件），或正在流式输出下一段回复。</li>
+    <li><em>（系统动作：第 1 步写库正在执行，第 2 步发邮件仍在队列中等待）</em></li>
+    <li><strong>用户</strong>：突然点击“停止”，或发来新消息“别发邮件了，订单号写错了，改成 8802”。</li>
+  </ul>
+  <p>处理这类打断必须同时守住三条工程规则（跨模块协议细则另见 <a href="tools.html#module-tools-cancellation">Tools 取消传播</a>、<a href="loop.html#module-loop-steering">Loop 运行中插队</a> 与 <a href="interfaces.html#module-interfaces-p1-panel-F">Interfaces 取消边界</a>）：</p>
+  <ol>
+    <li><strong>协作式取消与原子写边界（绝不半途强杀写坏数据）</strong>：先通过<strong>同会话写锁</strong>防止并发 Runner 同时改写历史，并区分“页面断连（默认不杀任务）”与“显式取消/插队”。收到打断信号后按所处阶段分类收尾：
+      <div class="am-table-wrap"><table>
+      <thead>
+      <tr>
+      <th>所处执行阶段</th>
+      <th>协作式中断处置</th>
+      <th>数据一致性与上层补救</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><strong>模型流式生成中</strong></td>
+      <td>立即触发 <code>AbortController</code> / 关闭底层 HTTP 连接，终止生成与计费</td>
+      <td>直接丢弃半截未闭合的 ToolCall JSON 草稿，不写入历史</td>
+      </tr>
+      <tr>
+      <td><strong>队列中尚未派发</strong><br>（如待执行的 <code>send_email</code>）</td>
+      <td>调度器派发前检查中断标志，直接跳过、绝不调用底层函数</td>
+      <td>零外部副作用；须为跳过的调用补齐合成回执（见下条）</td>
+      </tr>
+      <tr>
+      <td><strong>可中断计算 / 子进程</strong></td>
+      <td>透传 <code>CancellationToken</code>；子进程先发 <code>SIGTERM</code>，超时再 <code>SIGKILL</code> 强杀</td>
+      <td>清理临时文件并释放连接/进程池名额</td>
+      </tr>
+      <tr>
+      <td><strong>不可强杀的原子写临界区</strong><br>（如数据库事务、文件刷盘）</td>
+      <td>事务未 <code>COMMIT</code> 则主动 <code>ROLLBACK</code>；<strong>已进入原子提交临界区则等待该单步安全完成</strong>后再停</td>
+      <td>在历史中如实记录该步骤已生效的结果，绝不谎称“已取消”；若业务需撤销，交由上层<strong>人工决策（HITL）</strong>或<strong>确定性工作流（Saga 补偿事务，如反向更新或退款）</strong>处理</td>
+      </tr>
+      </tbody>
+      </table></div>
+    </li>
+    <li><strong>消息协议完整性（<code>ToolCall</code> 与 <code>ToolResult</code> 必须成对闭合）</strong>：绝大多数模型 API 要求历史中每一条 <code>ToolCall</code> 都必须配对一条同 <code>call_id</code> 的 <code>ToolResult</code>，否则下一轮请求直接报协议错。因此写库完成落盘真实回执后，被跳过的 <code>send_email</code> <strong>绝不能直接从历史里删掉</strong>，必须由 Runner 补齐一条合成回执（如 <code>ToolResult(call_id=c2, is_error=True, content="Cancelled before execution")</code> 或 <code>"Skipped due to user steering"</code>），让消息链完整闭合。</li>
+    <li><strong>按“停止”与“插队”分流收口</strong>：
+      <ul>
+        <li><strong>点击停止（Abort）</strong>：完成上述收尾与协议补齐后，落盘为<strong>不可自动续跑终态（<code>cancelled</code>）</strong>——恢复引擎扫描未完成任务时必须严格跳过它，绝不误当崩溃任务拉起；待 Runner 彻底退出后再向前端推送停止完成状态。</li>
+        <li><strong>发新消息打断（Steering 插队）</strong>：将新消息压入 <code>steering_queue</code>，等当前原子写收尾、跳过同批剩余工具并补齐合成回执后，把用户新消息追加到对齐后的上下文末尾，沿用剩余预算立刻开启下一轮推理。</li>
+      </ul>
+    </li>
+  </ol>
 </li>
 </ul>
+
+<p>把运行中的受控中断与下一节的物理崩溃放在一起，Checkpoint 需要严格维护 4 种非完成任务状态：</p>
 
 <div class="am-table-wrap"><table>
 <thead>
@@ -320,114 +379,88 @@
 </table></div>
 </div></div></section>
 
-<section class="lesson-section" id="module-recovery-pipeline"><h3>4. 离线恢复机制：进程崩溃后的安全续跑管线</h3><div class="lesson-body"><div class="am-md">
-<p>当进程遭遇物理崩溃（断电、OOM、SIGKILL）突然猝死后，内存数据全部清空。要实现安全恢复，必须先摸清<strong>崩溃发生时的生命周期临界点</strong>，再通过<strong>标准化的恢复管线</strong>安全接续任务。</p>
+<section class="lesson-section" id="module-recovery-state-schema"><h3>3. 主线二（进程猝死）：崩溃临界点与现场状态记录</h3><div class="lesson-body"><div class="am-md">
+<p>一旦进程遭遇断电、OOM 或 <code>SIGKILL</code> 突然猝死，内存中的一切状态都会瞬间清零。想要在重启后安全接续，必须先回答两个前置问题：<strong>进程会死在哪些临界断点？为了重启时不抓瞎，现场必须在会话日志外记录哪些数据？</strong></p>
 
-<h4>4.1 生命周期中的四大崩溃临界断点</h4>
-<p>在 Agent 的单步执行循环中，系统与外部环境交互的过程可以划分为四个最关键的崩溃切分断点：</p>
-<figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-cutpoints.svg" width="960" height="460" alt="生命周期四大崩溃切分断点：动作派发前、执行中、未落盘前与下一轮模型请求前的现场状态与恢复策略" loading="lazy"><figcaption>生命周期四大崩溃临界断点：明确“现场处于什么物理状态”，是避免带副作用动作被二次重做破坏的关键前提。</figcaption></figure>
+<h4>3.1 崩溃发生在哪：生命周期的四大临界断点</h4>
+<p>在 Agent 单步与外部世界交互的过程中，崩溃可能落在四个关键临界点，它们对应的现场风险截然不同：</p>
+<figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-cutpoints.svg" width="960" height="460" alt="生命周期四大崩溃切分断点：动作派发前、执行中、未落盘前与下一轮模型请求前的现场状态与恢复策略" loading="lazy"><figcaption>生命周期四大崩溃临界断点：先确认现场处于什么物理状态，才能避免带副作用的动作被二次重做破坏。</figcaption></figure>
 <ol>
 <li><strong>动作派发前中断</strong>：模型已返回调用意图，但 Harness 尚未调用底层函数。
   <ul>
-    <li><em>现场状态</em>：外部世界无任何物理变更，数据无污染。</li>
+    <li><em>现场状态</em>：外部世界无任何物理变更，零数据污染。</li>
     <li><em>恢复要点</em>：按当前最新生效的 Policy 重新审查权限后，安全重新派发。</li>
   </ul>
 </li>
 <li><strong>动作执行中／返回前中断</strong>：底层写文件或网络请求正在进行，进程突然死亡。
   <ul>
-    <li><em>现场状态</em>：<strong>最危险的临界点！</strong>底层动作是否已生效完全未知（文件可能已写了一半，外部请求可能已到账）。</li>
-    <li><em>恢复要点</em>：绝对禁止盲目自动重试，必须先调用物证探查器核对物理状态；若无法确认，强制挂起转人工。</li>
+    <li><em>现场状态</em>：<strong>最危险的临界点。</strong>底层动作是否已生效完全未知（文件可能只写了一半，外部支付可能已扣款）。</li>
+    <li><em>恢复要点</em>：严禁盲目自动重试，必须先用物证探查器核对物理状态；若无法查明，强制挂起转人工。</li>
   </ul>
 </li>
-<li><strong>收到结果但未落盘前中断</strong>：底层操作已成功，内存中已拿到 ToolResult，但在追加写入会话文件前崩溃。
+<li><strong>收到结果但未落盘前中断</strong>：底层操作已成功，内存中拿到了 ToolResult，但在追加写入会话日志前崩溃。
   <ul>
-    <li><em>现场状态</em>：物理动作已真实生效，但会话日志缺失该回执。</li>
-    <li><em>恢复要点</em>：依据幂等键与物证核实已成功，直接补齐回执写入记录，<strong>跳过工具执行</strong>。</li>
+    <li><em>现场状态</em>：物理动作已真实生效，只是会话日志缺失该回执。</li>
+    <li><em>恢复要点</em>：依据幂等键与物证核实成功后，直接补齐回执写入日志，<strong>跳过工具二次执行</strong>。</li>
   </ul>
 </li>
-<li><strong>结果落盘后、下一轮模型请求前中断</strong>：工具回执已安全持久化写入磁盘，但尚未发送给模型发起新一轮推理。
+<li><strong>结果落盘后、下一轮模型请求前中断</strong>：工具回执已安全持久化到磁盘，但尚未发给模型开始下一轮推理。
   <ul>
-    <li><em>现场状态</em>：历史记录完整无损，仅下一轮推理尚未开始。</li>
-    <li><em>恢复要点</em>：直接加载已有完整上下文，推进下一轮模型推理，零重复执行。</li>
+    <li><em>现场状态</em>：历史记录完整无损，仅下一轮推理尚未启动。</li>
+    <li><em>恢复要点</em>：直接加载完整上下文推进下一轮模型推理，零重复执行。</li>
   </ul>
 </li>
 </ol>
 
-<h4>4.2 恢复执行的四步标准化管线（底层推导）</h4>
-<p>在设计恢复流程时，必须严格执行以下四步标准化管线：</p>
-<ol>
-<li><strong>独立恢复入口（Resumed Run）</strong>：
-  <p>恢复操作必须通过专用的 <code>resume_task(run_id)</code> 入口执行，不与接收新提问的 <code>run_task(prompt)</code> 混用。严禁为了“图省事”直接在数据库中把未完成的任务强行改成 <code>completed</code>——这会导致日志中出现无回执的悬空 ToolCall，破坏大模型协议上下文的完整性。</p>
-</li>
-<li><strong>判断动作状态（严格区分四态与物证核查）</strong>：
-  <p>扫描 Checkpoint 中所有未闭合的工具调用，<strong>严禁只有二元的“成功/失败”</strong>。在涉及写文件或调用外部支付等带副作用的操作时，二元判断是致命的：</p>
-  <ul>
-    <li><strong>若误判为“失败”并自动重做</strong>：若崩溃前底层文件已写完或外部 API 已扣款，盲目重跑会导致<strong>磁盘文件被二次覆盖破坏</strong>或<strong>产生重复扣款事故</strong>；</li>
-    <li><strong>若盲目判定为“成功”并继续推进</strong>：若崩溃前文件只写了一半损坏或请求失败，后续步骤会基于空气报错崩溃。</li>
-  </ul>
-  <p>因此，系统必须通过以下<strong>四态模型</strong>真实反映动作在物理世界与检查点中的状态：</p>
-  <div class="am-table-wrap"><table>
-  <thead>
-  <tr>
-  <th>动作状态（<code>status</code>）</th>
-  <th>物理世界真实情况</th>
-  <th>在 Checkpoint 中的呈现形态</th>
-  <th>恢复引擎的应对策略</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr>
-  <td><strong><code>completed</code></strong><br>（已确认完成）</td>
-  <td>工具在中断前已顺利执行完毕，执行回执完备。</td>
-  <td><code>status: "completed"</code>，附带完整 <code>result</code> 数据与完成时间戳。</td>
-  <td><strong>直接复用已有结果</strong>，跳过工具执行，零算力浪费推进下一轮模型推理。</td>
-  </tr>
-  <tr>
-  <td><strong><code>not_dispatched</code></strong><br>（尚未派发）</td>
-  <td>模型虽提出了 ToolCall，但 Harness 尚未调用底层函数，进程就已猝死。</td>
-  <td><code>status: "not_dispatched"</code>，物理尝试列表 <code>attempts: []</code> 为空。</td>
-  <td>外部世界零污染，<strong>按当前最新 Policy 重新审查权限</strong>后安全派发。</td>
-  </tr>
-  <tr>
-  <td><strong><code>running</code></strong><br>（后台运行中）</td>
-  <td>外部异步任务或长耗时子进程（如云端资源创建、微调作业）仍在后台运行。</td>
-  <td><code>status: "running"</code>，记录外部任务句柄 <code>job_id</code> 或 <code>pid</code>。</td>
-  <td><strong>重新挂接现有句柄</strong>继续轮询等待，严禁启动重复实例。</td>
-  </tr>
-  <tr>
-  <td><strong><code>unknown</code></strong><br>（结果未知）</td>
-  <td><strong>最危险的临界状态</strong>：底层操作进行中、网络返回途中或回执写入磁盘前猝死。</td>
-  <td><code>status: "unknown"</code>，包含 <code>idempotency_key</code>、未完成 <code>attempt</code> 与 <code>evidence_probe</code> 探查配置。</td>
-  <td><strong>严禁自动重试！</strong>触发物证探查器核实；若无法查明，强制挂起转交人工介入（<code>paused_for_human</code>）。</td>
-  </tr>
-  </tbody>
-  </table></div>
-  <figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-action-states.svg?v=2" width="940" height="560" alt="动作四态流转与物证核查状态机：包含起始、状态流转、物证探查分流与结束环节，保障恢复的幂等性与安全性" loading="lazy"><figcaption>动作四态流转与物证核查状态机：具备清晰的起始、四态流转、物证判定分流与闭合结束环节。</figcaption></figure>
-</li>
-<li><strong>重新校验 Policy 权限（动态安全审查）</strong>：
-  <p>即使在中断前该动作已被 Policy 批准，在恢复重试时<strong>必须按当前最新的 Policy 重新做一次权限检查</strong>。因为在系统崩溃到恢复的这段时间里，用户可能修改了权限配置（如撤销了写权限），绝不能以历史批准记录绕过当下的安全防线。</p>
-</li>
-<li><strong>持久化恢复进度与幂等绑定（Invocation 与 Attempt）</strong>：
-  <p>为每次逻辑调用（<code>Invocation</code>）分配全局唯一的幂等键（<code>idempotency_key</code>），并将每次物理重试记录为独立的尝试（<code>Attempt</code>）。恢复探查或重新执行成功后，先将回执写入磁盘 Checkpoint，再拉起模型继续推进循环。</p>
-</li>
-</ol>
-</div></div></section>
+<h4>3.2 现场如何记录：为什么必须分离 Transcript、State、Checkpoint 与物证？</h4>
+<p>普通聊天记录（<code>[{"role": "user", ...}, {"role": "assistant", ...}]</code>）只证明“对话中说过什么”，无法告诉你崩溃发生时动作停在哪一个临界断点。要支撑崩溃后重启恢复，系统必须把四类数据职责清晰分离：</p>
 
-<section class="lesson-section" id="module-recovery-state-schema"><h3>5. 会话记录外需要补充哪些状态？（样本数据结构与场景案例）</h3><div class="lesson-body"><div class="am-md">
-<p>如果系统只保存普通的聊天记录（<code>[{"role": "user", ...}, {"role": "assistant", ...}]</code>），一旦崩溃就无法知道工具执行到底处在哪个临界点。因此，可靠 Harness 必须在对话文件外，独立维护一份<strong>任务运行检查点记录（Run Checkpoint）</strong>。</p>
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>数据对象</th>
+<th>存储介质与生命周期</th>
+<th>存储内容</th>
+<th>在恢复流程中的核心作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>会话记录（Session / Transcript）</strong></td>
+<td>磁盘持久化（JSONL）</td>
+<td>用户提问、模型完整回答与工具观察回执</td>
+<td>证明“对话里说过什么、返回过什么”，供模型组装上下文与人工审计；崩溃瞬间末尾可能缺少回执而悬空。</td>
+</tr>
+<tr>
+<td><strong>运行时状态（State）</strong></td>
+<td>进程内存（随进程生灭）</td>
+<td>当前 <code>loop_phase</code>、剩余步数与预算、活跃子进程与网络连接句柄</td>
+<td>指导当前这一秒循环往哪走；进程猝死后全部丢失，重启时必须重建。</td>
+</tr>
+<tr>
+<td><strong>执行检查点（Checkpoint）</strong></td>
+<td>独立磁盘持久化控制面</td>
+<td>任务状态、当前 <code>step_id</code>、临界断点、各动作确认状态、幂等键、尝试轨迹与探查配置</td>
+<td>记录“推进到了哪一步、哪些动作未闭合”，是崩溃重启时的定位锚点与调度依据。</td>
+</tr>
+<tr>
+<td><strong>动作执行物证（Receipt / Evidence）</strong></td>
+<td>真实物理世界 / 外部系统</td>
+<td>磁盘文件存在性与内容哈希、外部 API 按幂等键查询的对账回执</td>
+<td>核对“动作是否在物理世界真实生效”，化解网络超时或日志缺失时的状态不确定性。</td>
+</tr>
+</tbody>
+</table></div>
 
-<h4>5.1 贯穿场景：Session、State 与 Checkpoint 的职责与数据结构样式对比</h4>
-<p>为了直观区分三者的职责边界与存储形态，考虑以下贯穿业务场景：</p>
+<p>为了直观对比前三份程序数据结构，沿用第 1 节的贯穿场景，观察崩溃瞬间各自记录了什么：</p>
 <ul>
   <li><strong>用户</strong>：“请帮我生成一份审计报告 <code>reports/audit.log</code>，并调用扣费接口支付 10 元服务费。”</li>
-  <li><strong>模型</strong>：第 1 步先决定调用 <code>write_file(path="reports/audit.log", content="AUDIT OK")</code>。</li>
-  <li><em>（系统动作：底层文件刚写入磁盘，但在程序将执行回执写入日志之前，进程因 OOM 突然被系统强杀）</em></li>
+  <li><strong>模型</strong>：第 1 步先提出调用 <code>write_file(path="reports/audit.log", content="AUDIT OK")</code>。</li>
+  <li><em>（系统动作：底层文件刚写入磁盘，程序还没来得及将执行回执写入日志，进程因 OOM 被系统强杀）</em></li>
 </ul>
 
-<p>此时，三类核心数据对象的表现形态、字段定义与设计意图截然不同：</p>
-
 <h5>1. Session 数据结构（会话层 · 磁盘持久化 JSONL）</h5>
-<p><strong>核心职责</strong>：记录人类与模型的完整对话历史（Transcript），为后续多轮追问提供上下文，供人工审计回溯。崩溃发生时，末尾缺少对应的工具回执，处于悬空未闭合状态。</p>
+<p>崩溃发生时，<code>messages</code> 末尾只有模型发起的 <code>tool_calls</code>，缺少对应的 <code>ToolResult</code> 回执，处于悬空未闭合状态。</p>
 </div>
 
 <div class="am-code">
@@ -469,23 +502,23 @@
 <tr>
 <td><code>session_id</code></td>
 <td>String</td>
-<td>全局唯一会话标识，用于多轮对话历史的物理隔离与归组，防止不同对话串味。</td>
+<td>全局唯一会话标识，用于多轮对话历史的隔离与归组。</td>
 </tr>
 <tr>
 <td><code>working_dir</code></td>
 <td>String</td>
-<td>绑定该会话的基础工作目录，恢复与追问时用于环境与路径越界合规校验。</td>
+<td>绑定该会话的基础工作目录，恢复与追问时用于路径越界校验。</td>
 </tr>
 <tr>
 <td><code>messages</code></td>
 <td>Array</td>
-<td>有序对话条目（含用户 Prompt、模型 ToolCall 与工具回执）。<strong>恢复局限性</strong>：此处记录的是“模型说过什么”，在崩溃发生瞬间由于缺少回执，单靠它是无法判断底层物理文件到底写完没有的。</td>
+<td>有序对话条目。<strong>恢复局限性</strong>：此处只记录“模型说过什么”，缺失回执时单靠它无法判断底层物理文件到底写完没有。</td>
 </tr>
 </tbody>
 </table></div>
 
 <h5>2. State 数据结构（运行时状态 · 进程内存快照）</h5>
-<p><strong>核心职责</strong>：Agent Loop 在内存中的变量全集，指导当前这一秒往哪一步流转（下一步调模型、派发工具还是退出）。<strong>生命周期随进程生灭，进程一旦崩溃，内存数据全丢</strong>。</p>
+<p>Agent Loop 在内存中的实时变量全集，进程一旦崩溃，下面这些状态全部随内存清零。</p>
 </div>
 
 <div class="am-code">
@@ -520,23 +553,23 @@
 <tr>
 <td><code>loop_phase</code></td>
 <td>Enum</td>
-<td>当前单步在循环内部的实时阶段（如 <code>model_invoking</code> / <code>dispatching_tool</code>）。随内存释放，不能用于跨进程恢复。</td>
+<td>当前单步在循环内的实时阶段（如 <code>model_invoking</code> / <code>dispatching_tool</code>），随进程死亡而消失，不能用于跨进程恢复。</td>
 </tr>
 <tr>
 <td><code>step_index</code> / <code>budget</code></td>
 <td>Object</td>
-<td>控制单次任务的步数上限与 Token 额度，用于在线执行中的防死循环熔断控制。</td>
+<td>控制单次任务的步数上限与 Token 额度，用于在线防死循环熔断。</td>
 </tr>
 <tr>
 <td><code>runtime_handles</code></td>
 <td>Object</td>
-<td>底层活跃的非序列化句柄（如活跃子进程 PID、TCP 连接池）。进程死亡后操作系统自动回收，恢复时必须重建。</td>
+<td>不可序列化的底层活跃句柄（如子进程 PID、TCP 连接池），重启后必须重新建立。</td>
 </tr>
 </tbody>
 </table></div>
 
 <h5>3. Checkpoint 数据结构（检查点 · 独立磁盘持久化控制面）</h5>
-<p><strong>核心职责</strong>：专为“崩溃恢复”独立固化的控制元数据。记录任务推进到了哪一步、各个工具调用的确认状态（严禁只有成功/失败二元值）、全局幂等键与物证探查策略，是冷启动重启时的法定裁判依据。</p>
+<p>专为崩溃后重启恢复独立固化的控制元数据，记录任务停在哪一步、每个动作的确认状态、全局幂等键与物证探查策略，是重启后恢复引擎的裁决依据。</p>
 </div>
 
 <div class="am-code">
@@ -557,7 +590,7 @@
         "path": "reports/audit.log",
         "content": "AUDIT OK"
       },
-      "has_side_effect": true,
+      "side_effect_level": "idempotent_write",
       "idempotency_key": "idem_run001_s1_c1",
       "status": "unknown",
       "attempts": [
@@ -592,43 +625,110 @@
 <tr>
 <td><code>status</code> / <code>interrupted_at</code></td>
 <td>String</td>
-<td>任务运行状态与中断时间戳。需严格区分可自动续跑（<code>interrupted</code> / <code>suspended_retry</code>）、需人工介入（<code>paused_for_human</code>）与用户主动叫停的终态（<code>cancelled</code>），防止恢复引擎误判。</td>
+<td>任务运行状态与中断时间戳。严格区分可自动续跑（<code>interrupted</code> / <code>suspended_retry</code>）、需人工介入（<code>paused_for_human</code>）与用户主动叫停终态（<code>cancelled</code>）。</td>
 </tr>
 <tr>
 <td><code>lifecycle_point</code></td>
 <td>Enum</td>
-<td>精准定位任务夭折在生命周期的哪一切点（如 <code>tool_execution_interrupted</code> 工具执行中猝死），为恢复提供锚点。</td>
+<td>精准记录任务中断在生命周期的哪一临界断点（如 <code>tool_execution_interrupted</code>），为恢复引擎提供锚点。</td>
 </tr>
 <tr>
-<td><code>has_side_effect</code></td>
-<td>Boolean</td>
-<td><strong>带副作用安全防御开关</strong>：只读动作（如 <code>read_file</code>）允许在重审 Policy 后重新派发；带副作用动作（写文件、扣款）严禁自动重做！</td>
+<td><code>side_effect_level</code></td>
+<td>Enum</td>
+<td><strong>副作用级别开关</strong>（<code>read_only</code> / <code>idempotent_write</code> / <code>non_idempotent</code>）：对应 2.4 的三档分级——只读动作重审 Policy 后可直接重派；幂等写需核对哈希/版本；非幂等动作严禁自动重做，必须先凭幂等键探查物证。</td>
 </tr>
 <tr>
 <td><code>idempotency_key</code></td>
 <td>String</td>
-<td>全局唯一幂等键，在跨网络请求、外部订单创建或恢复重试时确保“无论尝试多少次，底层动作只生效一次”。</td>
+<td>全局唯一幂等键，保证在跨网络重试或外部订单创建时“无论尝试多少次，底层动作只生效一次”。</td>
 </tr>
 <tr>
 <td><code>status</code></td>
 <td>Enum</td>
-<td><strong>动作未闭合四态</strong>（<code>completed</code> / <code>not_dispatched</code> / <code>running</code> / <code>unknown</code>），直接决定恢复引擎的分流分支。</td>
+<td><strong>动作未闭合四态</strong>（<code>completed</code> / <code>not_dispatched</code> / <code>running</code> / <code>unknown</code>），直接决定恢复引擎走哪条分支。</td>
 </tr>
 <tr>
 <td><code>attempts</code></td>
 <td>Array</td>
-<td>物理执行尝试轨迹数组。记录每次派发时间、结束时间与报错信息，保留完整的物理审计链，不污染对话历史。</td>
+<td>物理执行尝试轨迹数组，记录每次派发时间、结束时间与报错，保留完整审计链而不污染对话历史。</td>
 </tr>
 <tr>
 <td><code>evidence_probe</code></td>
 <td>Object</td>
-<td><strong>物证探查策略配置</strong>：明确指派如何通过物理手段核查结果（如策略类型、目标文件路径、预期内容哈希与探查结论）。</td>
+<td><strong>物证探查策略配置</strong>：指明如何用物理手段核查结果（探查方式、目标路径或外部单号、预期内容哈希与探查结论）。</td>
 </tr>
 </tbody>
 </table></div>
+</div></div></section>
 
-<h4>5.2 恢复引擎实操：根据不同“动作状态”进行错误中断处理与分流恢复</h4>
-<p>当系统崩溃重启并调用专用恢复入口 <code>resume_task(run_id)</code> 时，恢复引擎读取 Checkpoint，对 <code>invocations</code> 列表中的未闭合动作按其 <code>status</code> 严格执行差异化处理逻辑：</p>
+<section class="lesson-section" id="module-recovery-pipeline"><h3>4. 主线二（重启续跑）：动作四态、四步恢复管线与实操演练</h3><div class="lesson-body"><div class="am-md">
+<p>拿到第 3 节落盘的 Checkpoint 后，系统在崩溃重启时该如何安全接续，既不重做已完成的步骤，又不引发重复副作用？核心由<strong>动作四态模型</strong>和<strong>四步标准化恢复管线</strong>共同保障。</p>
+
+<h4>4.1 动作状态判定：为什么不能只分“成功”和“失败”？</h4>
+<p>扫描 Checkpoint 中未闭合的工具调用时，<strong>绝不能使用简单的二元“成功 / 失败”状态</strong>。一旦涉及写文件或扣款等带副作用操作，二元判断必然踩坑：</p>
+<ul>
+  <li><strong>若把未闭合调用一概判为“失败”并重做</strong>：崩溃前底层文件可能已写完或支付已扣款，盲目重跑会导致<strong>文件被二次覆盖破坏</strong>或<strong>重复扣费</strong>；</li>
+  <li><strong>若一概判为“成功”并跳过</strong>：崩溃前文件可能只写了一半或请求根本没发出去，后续步骤会建立在残缺数据上连续报错。</li>
+</ul>
+<p>因此，恢复引擎必须通过<strong>四态模型</strong>准确表达每个动作在物理世界与检查点中的真实状态：</p>
+
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>动作状态（<code>status</code>）</th>
+<th>物理世界真实情况</th>
+<th>在 Checkpoint 中的呈现形态</th>
+<th>恢复引擎的应对策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>completed</code></strong><br>（已确认完成）</td>
+<td>工具在中断前已顺利执行完毕，执行回执完备。</td>
+<td><code>status: "completed"</code>，附带完整 <code>result</code> 数据与完成时间戳。</td>
+<td><strong>直接复用已有结果</strong>，跳过工具执行，零算力浪费推进下一轮模型推理。</td>
+</tr>
+<tr>
+<td><strong><code>not_dispatched</code></strong><br>（尚未派发）</td>
+<td>模型虽提出了 ToolCall，但 Harness 尚未调用底层函数，进程就已猝死。</td>
+<td><code>status: "not_dispatched"</code>，物理尝试列表 <code>attempts: []</code> 为空。</td>
+<td>外部世界零污染，<strong>按当前最新 Policy 重新审查权限</strong>后安全派发。</td>
+</tr>
+<tr>
+<td><strong><code>running</code></strong><br>（后台运行中）</td>
+<td>外部异步任务或长耗时子进程（如云端资源创建、微调作业）仍在后台运行。</td>
+<td><code>status: "running"</code>，记录外部任务句柄 <code>job_id</code> 或 <code>pid</code>。</td>
+<td><strong>重新挂接现有句柄</strong>继续轮询等待，严禁启动重复实例。</td>
+</tr>
+<tr>
+<td><strong><code>unknown</code></strong><br>（结果未知）</td>
+<td><strong>最危险的临界状态</strong>：底层操作进行中、网络返回途中或回执落盘前猝死。</td>
+<td><code>status: "unknown"</code>，包含 <code>idempotency_key</code>、未完成 <code>attempt</code> 与 <code>evidence_probe</code> 配置。</td>
+<td><strong>严禁自动重试。</strong>触发物证探查器核实；若无法查明，强制挂起转交人工介入（<code>paused_for_human</code>）。</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/diagram-recovery-action-states.svg?v=2" width="940" height="560" alt="动作四态流转与物证核查状态机：包含起始、状态流转、物证探查分流与结束环节，保障恢复的幂等性与安全性" loading="lazy"><figcaption>动作四态流转与物证核查状态机：正常路径按“派发 → 执行 → 落盘”闭合；崩溃后通过物证探查分流，无法查明则熔断转人工。</figcaption></figure>
+
+<h4>4.2 崩溃重启的四步标准化恢复管线</h4>
+<p>重启恢复任务时，引擎严格按以下四步推进：</p>
+<ol>
+<li><strong>独立恢复入口（Resumed Run）</strong>：
+  <p>通过专用的 <code>resume_task(run_id)</code> 入口加载未完成任务，不与接收新提问的 <code>run_task(prompt)</code> 混用，先检查任务是否为不可续跑的 <code>cancelled</code> 终态。严禁为了图省事在存储里把未完成任务强行改成 <code>completed</code>——那样会在日志里留下无回执的悬空 ToolCall，直接破坏模型协议上下文。</p>
+</li>
+<li><strong>扫描动作四态并核查物证</strong>：
+  <p>逐条检查 Checkpoint 的 <code>invocations</code>：<code>completed</code> 直接复用并补齐缺失回执；<code>running</code> 重新挂接外部句柄；<code>unknown</code> 严禁重试，先执行 <code>evidence_probe</code> 核对磁盘哈希或外部对账接口，查不明则立即置为 <code>paused_for_human</code>。</p>
+</li>
+<li><strong>动态重审当前 Policy 权限</strong>：
+  <p>对确需重新派发的动作（如 <code>not_dispatched</code>，或经物证确认确实未执行的调用），<strong>必须按当前最新生效的 Policy 重新做一次权限检查</strong>。崩溃到恢复之间权限规则可能已收紧，绝不能凭中断前的历史批准绕过当下安全边界。</p>
+</li>
+<li><strong>幂等绑定与落盘推进（Invocation 与 Attempt）</strong>：
+  <p>为每次逻辑调用（<code>Invocation</code>）绑定全局唯一 <code>idempotency_key</code>，把每次物理重试记为独立 <code>Attempt</code>。探查或重执行完成后，先将回执持久化写入 Checkpoint 与会话记录，再拉起模型循环继续后续步骤。</p>
+</li>
+</ol>
+
+<h4>4.3 恢复引擎核心逻辑与三类中断演练</h4>
+<p>下面的核心伪代码展示了 <code>resume_task(run_id)</code> 如何落地上述四态分流与四步管线：</p>
 </div>
 
 <div class="am-code">
@@ -686,7 +786,7 @@
 </div>
 
 <div class="am-md">
-<h4>5.3 场景演练对比：三类典型中断的差异化恢复路径</h4>
+<p>把三类最常见的生产中断代入这套恢复引擎，可以看到每条路径如何精准分流：</p>
 
 <div class="am-table-wrap"><table>
 <thead>
@@ -705,10 +805,10 @@
   * 崩溃点：动作执行中／返回前
 </td>
 <td>
-  1. 恢复命令读取 Checkpoint，发现 <code>inv_write_report_01</code> 状态为 <code>unknown</code>。<br>
+  1. 恢复入口读取 Checkpoint，发现 <code>inv_write_report_01</code> 状态为 <code>unknown</code>。<br>
   2. <strong>阻止自动重写</strong>，触发 <code>filesystem_stat</code> 探查器核对 <code>reports/audit.log</code> 的物理存在与内容哈希。<br>
   3. 确认文件已完整落盘且哈希一致，直接合成成功回执补写入会话记录（Transcript）。<br>
-  4. 将 Checkpoint 中的动作状态由 <code>unknown</code> 修正为 <code>completed</code>，零算力浪费直接推进下一轮模型推理。
+  4. 将 Checkpoint 中的动作状态修正为 <code>completed</code>，跳过工具执行直接推进下一轮模型推理。
 </td>
 </tr>
 <tr>
@@ -719,7 +819,7 @@
   * 崩溃点：动作派发前
 </td>
 <td>
-  1. 恢复命令扫描到只读动作未执行。<br>
+  1. 恢复入口扫描到只读动作尚未执行。<br>
   2. 提交当前生效的 Policy 重新审查读取权限。<br>
   3. 审查获准后，发起第 2 次 Attempt 执行真实读取。<br>
   4. 将最新读取回执保存为 Observation，恢复模型循环。
@@ -742,8 +842,8 @@
 </table></div>
 </div></div></section>
 
-<section class="lesson-section" id="module-recovery-framework-comparison"><h3>6. 业界主流 Agent 容错与恢复方案对比</h3><div class="lesson-body"><div class="am-md">
-<p>各开源项目和工业框架在处理“中断与恢复”时，根据其架构形态形成了不同的代表性模式：</p>
+<section class="lesson-section" id="module-recovery-framework-comparison"><h3>5. 业界主流 Agent 容错与恢复方案对比</h3><div class="lesson-body"><div class="am-md">
+<p>各开源项目与工业框架根据自身架构定位，在检查点粒度、持久化和人工介入上做出了不同取舍：</p>
 
 <div class="am-table-wrap"><table>
 <thead>
@@ -786,20 +886,67 @@
 </tr>
 </tbody>
 </table></div>
+
+<p><strong>本项目当前状态：</strong>仓库当前代码（阶段 0–5）已实现基于 JSONL 的会话持久化，并在未捕获异常时写入 <code>failed</code> 记录后停止；尚未实现独立 Checkpoint 持久化、物证探查与 <code>resume_task</code> 自动恢复入口，对应后续设计与故障注入方案见<a href="../stages/stage-7.html#stage-7">阶段 7：中断后怎样安全继续</a>。</p>
 </div></div></section>
 
-<section class="lesson-section" id="module-recovery-expected-outcomes"><h3>7. 期望达到的效果</h3><div class="lesson-body"><div class="am-md">
+<section class="lesson-section" id="module-recovery-expected-outcomes"><h3>6. 核心机制总览与期望达到的效果</h3><div class="lesson-body"><div class="am-md">
+<h4>6.1 Recovery 全貌速查：6 条核心工程机制</h4>
+<p>真实生产中的故障与打断组合无法穷举，但所有场景的解法都可以拆解为以下 6 条核心工程机制（配合前置容量防爆与恢复期动态 Policy 重审）：</p>
+<div class="am-table-wrap"><table>
+<thead>
+<tr>
+<th>核心机制</th>
+<th>解决什么问题</th>
+<th>核心工程做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 消息协议完整性</strong></td>
+<td>中断或跳过工具后，残缺草稿或悬空 <code>ToolCall</code> 导致下一轮报协议错</td>
+<td>丢弃未闭合流式草稿；每个已落盘 <code>ToolCall</code> 必须配对 <code>ToolResult</code>（被跳过的由 Runner 补齐合成回执）。</td>
+</tr>
+<tr>
+<td><strong>2. 工具副作用分级</strong></td>
+<td>不同工具的重试代价天差地别，不能一刀切重试</td>
+<td>按 <code>read_only</code> / <code>idempotent_write</code> / <code>non_idempotent</code> 三档分级；异步长任务单独记录 <code>job_id</code> 句柄。</td>
+</tr>
+<tr>
+<td><strong>3. 动作四态与幂等对账</strong></td>
+<td>非幂等调用超时或崩溃后，无法确认外部世界是否已生效</td>
+<td>区分 <code>not_dispatched</code> / <code>running</code> / <code>completed</code> / <code>unknown</code> 四态；由 Harness 事前落盘 <code>idempotency_key</code>，进 <code>unknown</code> 先查账探查，查不明转人工。</td>
+</tr>
+<tr>
+<td><strong>4. 在线错误归因与分级</strong></td>
+<td>把所有报错全塞回模型会导致烧 Token、死循环和越权试探</td>
+<td>按责任分四路：参数/业务错喂回模型、权限错 Policy 阻断、无副作用网络抖动框架退避、死循环断路器熔断。</td>
+</tr>
+<tr>
+<td><strong>5. 协作式取消与原子写边界</strong></td>
+<td>中途停止或插队时，强杀写库会造成脏数据，不管又会继续触发副作用</td>
+<td>同会话加写锁；掐断流式、跳过未派发队列、未提交事务回滚、已进原子提交临界区则等完并如实记账（撤销交上层 HITL / Saga 补偿）。</td>
+</tr>
+<tr>
+<td><strong>6. 独立检查点与任务状态机</strong></td>
+<td>单靠聊天日志无法定位崩溃点，也分不清重启后该不该自动拉起</td>
+<td>独立持久化 Checkpoint，严格区分 <code>interrupted</code>、<code>suspended_retry</code>、<code>paused_for_human</code> 与不可自动续跑终态 <code>cancelled</code>。</td>
+</tr>
+</tbody>
+</table></div>
+
+<h4>6.2 期望达到的效果</h4>
 <ul>
-<li><strong>断点位置精准还原</strong>：系统重启后能明确识别任务夭折在生命周期哪个断点，绝不从头盲目重新请求模型。</li>
-<li><strong>未知状态零盲目重试</strong>：对于结果未知的有副作用动作，必须探查物理物证或暂停等待人工确认，杜绝重复写入或重复扣费。</li>
+<li><strong>断点位置精准还原</strong>：系统重启后能明确识别任务中断在生命周期哪个断点，绝不从头盲目重新请求模型。</li>
+<li><strong>未知状态零盲目重试</strong>：无论进程崩溃还是在线非幂等接口超时，结果未知时必须先凭幂等键探查物理物证或转人工确认，杜绝重复写入或重复扣费。</li>
 <li><strong>已完成步骤零算力浪费</strong>：已成功落盘的回执在恢复时直接复用，不重复调用工具或模型。</li>
 <li><strong>安全规则动态一致</strong>：恢复重新执行任何动作时，严格遵循当前环境生效的 Policy，不因历史记录豁免安全检查。</li>
 <li><strong>运行时异常自愈闭环</strong>：参数校验错误和业务异常以 Observation 形式喂回模型，模型在预算范围内自主修正，连续死循环时及时熔断。</li>
-<li><strong>延迟续跑与主动取消严守边界</strong>：外部限流退避耗尽时主动落盘挂起并释放进程，延迟唤醒后从断点无损续跑；用户主动取消的任务标记为不可续跑终态，绝不被恢复引擎误拉起。</li>
+<li><strong>中断协议闭合且边界清晰</strong>：用户停止或插队时不强杀原子写临界区，丢弃残缺草稿并为跳过工具补齐合成回执；限流挂起可延迟无损续跑，用户取消标记为 <code>cancelled</code> 终态绝不被恢复引擎误拉起。</li>
 </ul>
 </div></div></section>
 
 <nav class="chapter-nav" aria-label="章节导航"><a href="interfaces.html#module-interfaces">← Interfaces：用户交互入口与实时通信协议</a><a href="observability.html#module-observability">Observability：运行时全链路观测与追踪 →</a></nav>
 </article><footer class="footer"><p>直接维护本页 HTML；通用原理与阶段实践通过链接关联。</p></footer></div></main></div>
-<dialog id="diagram-view" aria-labelledby="diagram-title"><div class="dialog-bar"><span id="diagram-title">图示</span><div><button id="diagram-size" type="button">原始尺寸</button><button id="diagram-close" type="button">关闭</button></div></div><div id="diagram-canvas" class="diagram-canvas"></div></dialog>
+<dialog id="diagram-view" aria-labelledby="diagram-title"><div class="dialog-bar"><span id="diagram-title">图示</span><div><button id="diagram-size" type="button">原始尺寸</button><button id="diagram-close" type="button">关闭</button></div></div><div class="diagram-canvas" id="diagram-canvas"></div></dialog>
 </body></html>

@@ -835,6 +835,8 @@ html[data-theme="paper"] .am-md table { font-family: var(--font-sans); }
 .diagram-canvas img{display:block;max-width:100%;height:auto;margin:0 auto}
 .diagram-canvas.actual img{max-width:none}
 .chapter pre{max-width:100%;overflow-x:auto}
+.am-md th{font:600 14px/1.55 var(--font-sans);color:var(--ink);background:var(--fill);padding:9px 10px;border-bottom:1.5px solid var(--line-2);vertical-align:top}
+.am-md th em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--ink-2)}
 
 /* ── Unified Code Blocks & Syntax Highlighting ──────────────── */
 .am-md :not(pre) > code,

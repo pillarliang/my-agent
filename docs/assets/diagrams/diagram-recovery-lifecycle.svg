@@ -33,7 +33,7 @@ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sa
 <g class="am-node am-node--rect"><rect class="am-node-shape" x="330" y="16" width="280" height="38"/><text x="470" y="35" text-anchor="middle" dominant-baseline="central" class="am-node-text" font-weight="600">任务执行遇到异常或意外中断</text></g>
 <path class="am-edge" d="M470,54 V84" marker-end="url(#recovery-flow-arrow)"/>
 
-<g class="am-node am-node--hi"><rect class="am-node-shape" x="350" y="84" width="240" height="42"/><text x="470" y="105" text-anchor="middle" dominant-baseline="central" class="am-node-text">核心辨析：进程是否存活？</text></g>
+<g class="am-node am-node--hi"><rect class="am-node-shape" x="350" y="84" width="240" height="42"/><text x="470" y="105" text-anchor="middle" dominant-baseline="central" class="am-node-text">核心判断：进程还活着吗？</text></g>
 
 <!-- 决策连线 -->
 <!-- 左分支：进程存活 -->
@@ -44,11 +44,11 @@ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sa
 <path class="am-edge" d="M590,105 H700 V156" marker-end="url(#recovery-flow-arrow)"/>
 <g class="am-edge-label"><rect x="645" y="96" width="110" height="20"/><text x="700" y="106" text-anchor="middle" dominant-baseline="central">进程猝死 (断电/OOM/Kill)</text></g>
 
-<!-- 左侧集群：热循环在线自愈 -->
+<!-- 左侧集群：运行中在线自愈 -->
 <rect class="am-cluster" x="30" y="160" width="420" height="345"/>
 <rect class="am-cluster-header" x="30" y="160" width="420" height="32"/>
-<text class="am-cluster-title" x="240" y="176" text-anchor="middle" dominant-baseline="central">【主线一】热循环在线自愈（对应第 3 节）</text>
-<text class="am-cluster-sub" x="240" y="202" text-anchor="middle">内存未丢 · Harness 在当前循环中按责任分级处置</text>
+<text class="am-cluster-title" x="240" y="176" text-anchor="middle" dominant-baseline="central">【主线一】运行中在线自愈（对应第 2 节）</text>
+<text class="am-cluster-sub" x="240" y="202" text-anchor="middle">进程存活、内存未丢 · Harness 在当前循环中现场分级处置</text>
 
 <!-- 左侧卡片 1 -->
 <rect class="am-item-card" x="45" y="215" width="390" height="58"/>
@@ -80,11 +80,11 @@ svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sa
 <text class="am-item-body--warn" x="55" y="473">   避免无限死循环消耗上下文预算与 API 费用</text>
 
 
-<!-- 右侧集群：冷启动离线恢复 -->
+<!-- 右侧集群：崩溃后重启恢复 -->
 <rect class="am-cluster" x="490" y="160" width="420" height="345"/>
 <rect class="am-cluster-header" x="490" y="160" width="420" height="32"/>
-<text class="am-cluster-title" x="700" y="176" text-anchor="middle" dominant-baseline="central">【主线二】冷启动离线恢复（对应第 4 节）</text>
-<text class="am-cluster-sub" x="700" y="202" text-anchor="middle">内存全丢 · 依赖外部独立检查点（Checkpoint）与物理物证恢复</text>
+<text class="am-cluster-title" x="700" y="176" text-anchor="middle" dominant-baseline="central">【主线二】崩溃后重启恢复（对应第 3–4 节）</text>
+<text class="am-cluster-sub" x="700" y="202" text-anchor="middle">进程猝死、内存全丢 · 重启后靠检查点（Checkpoint）与物理物证续跑</text>
 
 <!-- 右侧步骤 1 -->
 <rect class="am-item-card" x="505" y="215" width="390" height="58"/>
