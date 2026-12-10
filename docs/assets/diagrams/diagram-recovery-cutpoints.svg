@@ -1,166 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 960 460"><style>.am-diagram { margin: 0; overflow-x: auto; text-align: center; }
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 936 284"><style>.am-diagram { margin: 0; overflow-x: auto; text-align: center; }
 .am-diagram svg { max-width: 100%; height: auto; font-family: var(--font-sans, sans-serif); }
 .am-diagram text { fill: var(--ink, #16181d); font-size: 13px; }
-.am-node-shape { fill: var(--node-fill, var(--paper, #ffffff)); stroke: var(--node-stroke, var(--line, #1d2026)); stroke-width: var(--node-width, var(--bw, 1.5px)); rx: var(--node-radius, 4px); }
+.am-node-shape { fill: var(--node-fill, var(--paper, #ffffff)); stroke: var(--node-stroke, var(--line, #1d2026)); stroke-width: var(--node-width, var(--bw, 1.5px)); filter: var(--node-shadow, none); }
+.am-node--rect .am-node-shape { rx: var(--node-radius, 3px); }
 .am-node--hi .am-node-shape { fill: var(--hi-fill, var(--accent-bg, #e4ecf8)); stroke: var(--hi-stroke, var(--accent, #1d5fbf)); }
-.am-diagram .am-node-text { fill: var(--node-text, var(--ink, #16181d)); font-size: 12.5px; }
+.am-diagram .am-node-text { fill: var(--node-text, var(--ink, #16181d)); }
+.am-diagram .am-node-title { fill: var(--node-text, var(--ink, #16181d)); font-weight: 600; font-size: 13px; }
+.am-diagram .am-node-sub { fill: var(--ink-2, #4b5260); font-size: 12px; }
+.am-node--hi .am-node-title { fill: var(--hi-text, var(--accent, #1d5fbf)); font-weight: 600; }
+.am-node--hi .am-node-sub { fill: var(--hi-text, var(--accent, #1d5fbf)); font-size: 12px; }
 .am-edge { fill: none; stroke: var(--edge-color, var(--ink-2, #4b5260)); stroke-width: var(--edge-width, 1.3); }
-.am-edge--dashed { stroke-dasharray: 4 3; }
+.am-edge--hi { fill: none; stroke: var(--hi-stroke, var(--accent, #1d5fbf)); stroke-width: 1.4; }
+.am-edge--dashed { stroke-dasharray: 5 4; }
 .am-arrow { fill: var(--edge-color, var(--ink-2, #4b5260)); }
-.am-step-node { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; rx: 4px; }
-.am-step-title { font-size: 12px; font-weight: 650; fill: #1e293b; }
-.am-cutpoint-card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 5px; }
-.am-cutpoint-card--danger { fill: #fffaf0; stroke: #f6ad55; stroke-width: 1.5; rx: 5px; }
-.am-cutpoint-tag { fill: #e2e8f0; stroke: #64748b; stroke-width: 0.8; rx: 3px; }
-.am-cutpoint-tag--danger { fill: #fed7d7; stroke: #e53e3e; stroke-width: 0.8; rx: 3px; }
-.am-tag-text { font-size: 10.5px; font-weight: 600; fill: #475569; }
-.am-tag-text--danger { font-size: 10.5px; font-weight: 600; fill: #9b2c2c; }
-.am-state-text { font-size: 11px; fill: #64748b; }
-.am-state-val { font-family: var(--font-mono, monospace); font-weight: 600; font-size: 11px; fill: #0f172a; }
-.am-action-text { font-size: 11px; fill: #1e293b; font-weight: 500; }
+.am-arrow--hi { fill: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-edge-label rect { fill: var(--paper, #ffffff); }
+.am-diagram .am-edge-label text { fill: var(--edge-label, var(--accent, #1d5fbf)); font-size: 11.5px; }
+.am-diagram .am-footnote { fill: var(--ink-2, #4b5260); font-size: 11.5px; }
 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#16181d}
 </style>
-<defs><marker id="cutpoint-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="am-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<defs>
+  <marker id="cutpoint-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="am-arrow" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+  <marker id="cutpoint-arrow-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="am-arrow--hi" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
 
-<!-- 顶部正常执行流水线 -->
-<g class="am-timeline">
-  <!-- 步骤 1 -->
-  <rect class="am-step-node" x="16" y="24" width="185" height="42"/>
-  <text class="am-step-title" x="108" y="45" text-anchor="middle" dominant-baseline="central">1. 模型返回 ToolCall</text>
-
-  <!-- 连线 1->2 -->
-  <path class="am-edge" d="M201,45 H248" marker-end="url(#cutpoint-arrow)"/>
-
-  <!-- 步骤 2 -->
-  <rect class="am-step-node" x="250" y="24" width="195" height="42"/>
-  <text class="am-step-title" x="347" y="45" text-anchor="middle" dominant-baseline="central">2. 派发并执行底层工具</text>
-
-  <!-- 连线 2->3 -->
-  <path class="am-edge" d="M445,45 H482" marker-end="url(#cutpoint-arrow)"/>
-
-  <!-- 步骤 3 -->
-  <rect class="am-step-node" x="484" y="24" width="195" height="42"/>
-  <text class="am-step-title" x="581" y="45" text-anchor="middle" dominant-baseline="central">3. 内存收到 ToolResult</text>
-
-  <!-- 连线 3->4 -->
-  <path class="am-edge" d="M679,45 H716" marker-end="url(#cutpoint-arrow)"/>
-
-  <!-- 步骤 4 -->
-  <rect class="am-step-node" x="718" y="24" width="224" height="42"/>
-  <text class="am-step-title" x="830" y="45" text-anchor="middle" dominant-baseline="central">4. 追加落盘至会话与 Checkpoint</text>
+<!-- 顶部时间线连线 -->
+<g>
+  <path class="am-edge" d="M162,44 L218,44" marker-end="url(#cutpoint-arrow)"/>
+  <path class="am-edge" d="M364,44 L420,44" marker-end="url(#cutpoint-arrow)"/>
+  <path class="am-edge" d="M566,44 L622,44" marker-end="url(#cutpoint-arrow)"/>
+  <path class="am-edge am-edge--dashed" d="M768,44 L856,44" marker-end="url(#cutpoint-arrow)"/>
+  <text class="am-footnote" x="888" y="44" text-anchor="middle" dominant-baseline="central">下一轮</text>
 </g>
 
-<!-- 四大崩溃切分断点指示箭头（虚线指向下方断点卡片） -->
-<!-- 断点 1 指示 -->
-<path class="am-edge am-edge--dashed" stroke="#e11d48" d="M225,45 V104"/>
-<circle cx="225" cy="45" r="4" fill="#e11d48"/>
+<!-- 四大断点下引线（断点 2 与断点 3 汇合） -->
+<g>
+  <!-- 断点 1 -> not_dispatched -->
+  <circle cx="190" cy="44" r="3.5" fill="var(--edge-color, #4b5260)"/>
+  <path class="am-edge am-edge--dashed" d="M190,44 L190,168" marker-end="url(#cutpoint-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="138" y="93" width="104" height="18" rx="3"/>
+    <text x="190" y="102" text-anchor="middle" dominant-baseline="central">断点 1 · 派发前</text>
+  </g>
 
-<!-- 断点 2 指示 -->
-<path class="am-edge am-edge--dashed" stroke="#e11d48" d="M464,45 V104"/>
-<circle cx="464" cy="45" r="4" fill="#e11d48"/>
+  <!-- 断点 2 + 断点 3 汇合 -> unknown -->
+  <circle cx="392" cy="44" r="3.5" fill="var(--hi-stroke, #1d5fbf)"/>
+  <circle cx="594" cy="44" r="3.5" fill="var(--hi-stroke, #1d5fbf)"/>
+  <path class="am-edge--hi am-edge--dashed" d="M392,44 L392,124 Q392,134 402,134 L483,134 Q493,134 493,144 L493,168" marker-end="url(#cutpoint-arrow-hi)"/>
+  <path class="am-edge--hi am-edge--dashed" d="M594,44 L594,124 Q594,134 584,134 L503,134 Q493,134 493,144"/>
+  <g class="am-edge-label">
+    <rect x="340" y="83" width="104" height="18" rx="3"/>
+    <text x="392" y="92" text-anchor="middle" dominant-baseline="central">断点 2 · 执行中</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="536" y="83" width="116" height="18" rx="3"/>
+    <text x="594" y="92" text-anchor="middle" dominant-baseline="central">断点 3 · 未落盘前</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="410" y="125" width="166" height="18" rx="3"/>
+    <text x="493" y="134" text-anchor="middle" dominant-baseline="central">磁盘均未落盘，重启无法区分</text>
+  </g>
 
-<!-- 断点 3 指示 -->
-<path class="am-edge am-edge--dashed" stroke="#e11d48" d="M698,45 V104"/>
-<circle cx="698" cy="45" r="4" fill="#e11d48"/>
-
-<!-- 断点 4 指示 -->
-<path class="am-edge am-edge--dashed" stroke="#e11d48" d="M942,45 H950 V88 H830 V104"/>
-<circle cx="942" cy="45" r="4" fill="#e11d48"/>
-
-<!-- 四张断点现场与恢复策略卡片 -->
-
-<!-- 卡片 1：派发前中断 -->
-<g transform="translate(16, 110)">
-  <rect class="am-cutpoint-card" x="0" y="0" width="222" height="300"/>
-  <rect class="am-cutpoint-tag" x="12" y="14" width="95" height="20"/>
-  <text class="am-tag-text" x="59" y="24" text-anchor="middle" dominant-baseline="central">⚡ 断点 1：派发前</text>
-
-  <text x="12" y="55" font-size="12" font-weight="650" fill="#0f172a">动作尚未派发</text>
-  <line x1="12" y1="68" x2="210" y2="68" stroke="#f1f5f9"/>
-
-  <text class="am-state-text" x="12" y="88">判定状态：<tspan class="am-state-val">not_dispatched</tspan></text>
-  <text class="am-state-text" x="12" y="110">物理世界现场：</text>
-  <text x="12" y="128" font-size="11" fill="#475569">底层工具尚未被调用，物理</text>
-  <text x="12" y="146" font-size="11" fill="#475569">磁盘与外部 API 零变更、无</text>
-  <text x="12" y="164" font-size="11" fill="#475569">副作用与数据污染。</text>
-
-  <line x1="12" y1="182" x2="210" y2="182" stroke="#f1f5f9"/>
-  <text class="am-state-text" x="12" y="202">恢复执行动作：</text>
-  <text class="am-action-text" x="12" y="222">1. 提交当前最新生效的</text>
-  <text class="am-action-text" x="12" y="240">   Policy 重新检查权限</text>
-  <text class="am-action-text" x="12" y="262">2. 获准后安全重新派发</text>
-  <text class="am-action-text" x="12" y="280">   发起第 2 次 Attempt</text>
+  <!-- 断点 4 -> completed -->
+  <circle cx="796" cy="44" r="3.5" fill="var(--edge-color, #4b5260)"/>
+  <path class="am-edge am-edge--dashed" d="M796,44 L796,168" marker-end="url(#cutpoint-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="744" y="93" width="104" height="18" rx="3"/>
+    <text x="796" y="102" text-anchor="middle" dominant-baseline="central">断点 4 · 落盘后</text>
+  </g>
 </g>
 
-<!-- 卡片 2：执行中/返回前中断（极高风险） -->
-<g transform="translate(250, 110)">
-  <rect class="am-cutpoint-card--danger" x="0" y="0" width="222" height="300"/>
-  <rect class="am-cutpoint-tag--danger" x="12" y="14" width="125" height="20"/>
-  <text class="am-tag-text--danger" x="74" y="24" text-anchor="middle" dominant-baseline="central">⚡ 断点 2：执行中 (极高危)</text>
-
-  <text x="12" y="55" font-size="12" font-weight="650" fill="#991b1b">底层动作执行中猝死</text>
-  <line x1="12" y1="68" x2="210" y2="68" stroke="#fed7aa"/>
-
-  <text class="am-state-text" x="12" y="88">判定状态：<tspan class="am-state-val" fill="#dc2626">unknown (结果未知)</tspan></text>
-  <text class="am-state-text" x="12" y="110">物理世界现场：</text>
-  <text x="12" y="128" font-size="11" fill="#9a3412">底层写文件或网络请求中途</text>
-  <text x="12" y="146" font-size="11" fill="#9a3412">突然断电，文件可能已写半</text>
-  <text x="12" y="164" font-size="11" fill="#9a3412">截，外部状态完全未知！</text>
-
-  <line x1="12" y1="182" x2="210" y2="182" stroke="#fed7aa"/>
-  <text class="am-state-text" x="12" y="202">恢复执行动作：</text>
-  <text class="am-action-text" x="12" y="222" fill="#991b1b">★ 坚决禁止自动重试！</text>
-  <text class="am-action-text" x="12" y="242">1. 触发 Evidence Probe 核对</text>
-  <text class="am-action-text" x="12" y="260">   物理文件哈希或 API 凭据</text>
-  <text class="am-action-text" x="12" y="280">2. 若无法核实，挂起转人工</text>
+<!-- 顶部 4 个物理阶段节点 -->
+<g>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="16" y="26" width="146" height="36" rx="3"/>
+    <text class="am-node-text" x="89" y="44" text-anchor="middle" dominant-baseline="central">1. 返回 ToolCall</text>
+  </g>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="218" y="26" width="146" height="36" rx="3"/>
+    <text class="am-node-text" x="291" y="44" text-anchor="middle" dominant-baseline="central">2. 派发执行工具</text>
+  </g>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="420" y="26" width="146" height="36" rx="3"/>
+    <text class="am-node-text" x="493" y="44" text-anchor="middle" dominant-baseline="central">3. 内存收到回执</text>
+  </g>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="622" y="26" width="146" height="36" rx="3"/>
+    <text class="am-node-text" x="695" y="44" text-anchor="middle" dominant-baseline="central">4. 回执原子落盘</text>
+  </g>
 </g>
 
-<!-- 卡片 3：未落盘前中断 -->
-<g transform="translate(484, 110)">
-  <rect class="am-cutpoint-card" x="0" y="0" width="222" height="300"/>
-  <rect class="am-cutpoint-tag" x="12" y="14" width="105" height="20"/>
-  <text class="am-tag-text" x="64" y="24" text-anchor="middle" dominant-baseline="central">⚡ 断点 3：未落盘前</text>
+<!-- 底部 3 类重启判定结果节点 -->
+<g>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="70" y="168" width="240" height="72" rx="3"/>
+    <text class="am-node-title" x="190" y="192" text-anchor="middle" dominant-baseline="central">重启判：not_dispatched</text>
+    <text class="am-node-sub" x="190" y="217" text-anchor="middle" dominant-baseline="central">外部零污染 · 重审 Policy 后派发</text>
+  </g>
 
-  <text x="12" y="55" font-size="12" font-weight="650" fill="#0f172a">执行成功但回执未存</text>
-  <line x1="12" y1="68" x2="210" y2="68" stroke="#f1f5f9"/>
+  <g class="am-node am-node--rect am-node--hi">
+    <rect class="am-node-shape" x="345" y="168" width="296" height="72" rx="3"/>
+    <text class="am-node-title" x="493" y="192" text-anchor="middle" dominant-baseline="central">重启一律先判：unknown</text>
+    <text class="am-node-sub" x="493" y="217" text-anchor="middle" dominant-baseline="central">严禁重试 · 查物证区分已做完或未发生</text>
+  </g>
 
-  <text class="am-state-text" x="12" y="88">判定状态：<tspan class="am-state-val">completed (日志缺失)</tspan></text>
-  <text class="am-state-text" x="12" y="110">物理世界现场：</text>
-  <text x="12" y="128" font-size="11" fill="#475569">物理操作已生效（文件已全</text>
-  <text x="12" y="146" font-size="11" fill="#475569">部写入），但程序在写进</text>
-  <text x="12" y="164" font-size="11" fill="#475569">会话日志前被系统强杀。</text>
-
-  <line x1="12" y1="182" x2="210" y2="182" stroke="#f1f5f9"/>
-  <text class="am-state-text" x="12" y="202">恢复执行动作：</text>
-  <text class="am-action-text" x="12" y="222">1. 依物证确信物理动作已成</text>
-  <text class="am-action-text" x="12" y="242">2. 补齐 ToolResult 写入记录</text>
-  <text class="am-action-text" x="12" y="262">3. 直接跳过工具二次执行</text>
-  <text class="am-action-text" x="12" y="280">   避免非幂等副作用破坏</text>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="676" y="168" width="240" height="72" rx="3"/>
+    <text class="am-node-title" x="796" y="192" text-anchor="middle" dominant-baseline="central">重启判：completed</text>
+    <text class="am-node-sub" x="796" y="217" text-anchor="middle" dominant-baseline="central">历史完整 · 直接复用推进下一轮</text>
+  </g>
 </g>
 
-<!-- 卡片 4：结果落盘后中断 -->
-<g transform="translate(718, 110)">
-  <rect class="am-cutpoint-card" x="0" y="0" width="222" height="300"/>
-  <rect class="am-cutpoint-tag" x="12" y="14" width="115" height="20"/>
-  <text class="am-tag-text" x="69" y="24" text-anchor="middle" dominant-baseline="central">⚡ 断点 4：下一轮调用前</text>
-
-  <text x="12" y="55" font-size="12" font-weight="650" fill="#0f172a">回执落盘、模型未请求</text>
-  <line x1="12" y1="68" x2="210" y2="68" stroke="#f1f5f9"/>
-
-  <text class="am-state-text" x="12" y="88">判定状态：<tspan class="am-state-val">completed (已落盘)</tspan></text>
-  <text class="am-state-text" x="12" y="110">物理世界现场：</text>
-  <text x="12" y="128" font-size="11" fill="#475569">工具回执已安全持久化写入</text>
-  <text x="12" y="146" font-size="11" fill="#475569">磁盘日志，仅新一轮模型</text>
-  <text x="12" y="164" font-size="11" fill="#475569">推理请求尚未发起。</text>
-
-  <line x1="12" y1="182" x2="210" y2="182" stroke="#f1f5f9"/>
-  <text class="am-state-text" x="12" y="202">恢复执行动作：</text>
-  <text class="am-action-text" x="12" y="222">1. 直接加载已有完整上下文</text>
-  <text class="am-action-text" x="12" y="242">2. 不重复执行任何工具</text>
-  <text class="am-action-text" x="12" y="262">3. 安全推进下一轮模型推理</text>
-  <text class="am-action-text" x="12" y="280">   零额外算力浪费</text>
-</g>
-
-<!-- 底部说明 -->
-<text x="480" y="435" text-anchor="middle" font-size="12" fill="#64748b">生命周期四大崩溃断点：明确“现场处于什么物理状态”，是避免带副作用动作被二次重做破坏的关键前提</text>
+<!-- 底部补充说明 -->
+<text class="am-footnote" x="468" y="266" text-anchor="middle">注：断点 2 若为已拿到 job_id 的异步长任务，重启后保持 running 重连外部句柄，不进 unknown。</text>
 </svg>
