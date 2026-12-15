@@ -1,74 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" role="img" aria-labelledby="read-title read-desc">
-<title id="read-title">Memory 读取与注入模型的三条通道</title>
-<desc id="read-desc">展示启动全量加载、请求前动态检索以及运行期按需查阅三种读取路径，及其作用域过滤、冲突消解与上下文预算控制流程。</desc>
-<style>
-  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #172133; font-size: 15px; }
-  .head { font-size: 18px; font-weight: 650; }
-  .title { font-size: 20px; font-weight: 700; fill: #172133; }
-  .small { font-size: 13.5px; fill: #526176; }
-  .badge { font-size: 12px; font-weight: 600; fill: #1d5fbf; }
-  .arrow { fill: none; stroke: #40516b; stroke-width: 1.6; }
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 880 676" role="img" aria-labelledby="memory-read-title memory-read-desc">
+<title id="memory-read-title">Memory 读取与注入模型机制流程图</title>
+<desc id="memory-read-desc">展示持久化有效记忆库经启动全量加载、请求前动态检索与运行期按需查阅三条通道汇聚至 Context Manager 安全护栏，校验与预算达标后注入模型请求，超预算或读取异常则显式阻断。</desc>
+<style>.am-diagram { margin: 0; overflow-x: auto; text-align: center; }
+.am-diagram svg { max-width: 100%; height: auto; font-family: var(--font-sans, sans-serif); }
+.am-diagram text { fill: var(--ink, #16181d); font-size: 13px; }
+.am-node-shape { fill: var(--node-fill, var(--paper, #ffffff)); stroke: var(--node-stroke, var(--line, #1d2026)); stroke-width: var(--node-width, var(--bw, 1.5px)); filter: var(--node-shadow, none); }
+.am-node--rect .am-node-shape { rx: var(--node-radius, 3px); }
+.am-node--hi .am-node-shape { fill: var(--hi-fill, var(--accent-bg, #e4ecf8)); stroke: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-diagram .am-node-text { fill: var(--node-text, var(--ink, #16181d)); }
+.am-diagram .am-node-title { fill: var(--node-text, var(--ink, #16181d)); font-weight: 600; font-size: 13px; }
+.am-diagram .am-node-sub { fill: var(--ink-2, #4b5260); font-size: 12px; }
+.am-node--hi .am-node-title { fill: var(--hi-text, var(--accent, #1d5fbf)); font-weight: 600; }
+.am-node--hi .am-node-sub { fill: var(--hi-text, var(--accent, #1d5fbf)); font-size: 12px; }
+.am-edge { fill: none; stroke: var(--edge-color, var(--ink-2, #4b5260)); stroke-width: var(--edge-width, 1.3); }
+.am-edge--hi { fill: none; stroke: var(--hi-stroke, var(--accent, #1d5fbf)); stroke-width: 1.4; }
+.am-edge--dashed { stroke-dasharray: 5 4; }
+.am-arrow { fill: var(--edge-color, var(--ink-2, #4b5260)); }
+.am-arrow--hi { fill: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-edge-label rect { fill: var(--paper, #ffffff); }
+.am-diagram .am-edge-label text { fill: var(--edge-label, var(--accent, #1d5fbf)); font-size: 11.5px; }
+.am-note { fill: var(--note-fill, var(--warn-bg, #fdf3e2)); stroke: var(--note-stroke, var(--warn, #a8620a)); stroke-width: var(--note-width, 1.3); rx: var(--node-radius, 3px); }
+.am-diagram .am-note-text { fill: var(--warn, #a8620a); font-weight: 600; font-size: 13px; }
+.am-diagram .am-note-sub { fill: var(--warn, #a8620a); font-size: 12px; }
+.am-diagram .am-footnote { fill: var(--ink-2, #4b5260); font-size: 11.5px; }
+svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#16181d}
 </style>
 <defs>
-  <marker id="read-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-    <path d="M0 0 L10 5 L0 10 Z" fill="#40516b"/>
+  <marker id="memory-read-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="am-arrow" d="M0,0 L10,5 L0,10 z"/>
   </marker>
 </defs>
 
-<!-- 顶部大标题 -->
-<text x="24" y="32" class="title" text-anchor="start">Memory 读取与注入模型的三条通道</text>
+<!-- 连线层 -->
+<g>
+  <!-- 顶部记忆库分流 -> 三条读取通道 -->
+  <path class="am-edge" d="M440,98 Q440,108 430,108 L160,108 Q150,108 150,118 L150,174" marker-end="url(#memory-read-arrow)"/>
+  <path class="am-edge" d="M440,84 L440,174" marker-end="url(#memory-read-arrow)"/>
+  <path class="am-edge am-edge--dashed" d="M440,98 Q440,108 450,108 L720,108 Q730,108 730,118 L730,174" marker-end="url(#memory-read-arrow)"/>
 
-<!-- 顶部存储源 -->
-<rect x="24" y="55" width="792" height="85" rx="8" fill="#eff6ff" stroke="#7ca4d8" stroke-width="1.5"/>
-<text x="40" y="85" class="head" text-anchor="start">持久化存储源：项目有效记忆库</text>
-<text x="40" y="112" class="small" text-anchor="start">包含全局偏好、工作区项目约定、模块规则或外部向量索引；按当前工作区路径与用户 ID 进行作用域隔离。</text>
+  <g class="am-edge-label">
+    <rect x="91" y="133" width="118" height="18" rx="3"/>
+    <text x="150" y="142" text-anchor="middle" dominant-baseline="central">任务启动一次性读入</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="381" y="133" width="118" height="18" rx="3"/>
+    <text x="440" y="142" text-anchor="middle" dominant-baseline="central">每步请求前静默检索</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="671" y="133" width="118" height="18" rx="3"/>
+    <text x="730" y="142" text-anchor="middle" dominant-baseline="central">初始仅载入目录索引</text>
+  </g>
 
-<!-- 向下分支箭头 -->
-<path d="M148 140 V175" class="arrow" marker-end="url(#read-arrow)"/>
-<path d="M420 140 V175" class="arrow" marker-end="url(#read-arrow)"/>
-<path d="M692 140 V175" class="arrow" marker-end="url(#read-arrow)"/>
+  <!-- 三条通道汇聚 -> Context Manager 护栏 -->
+  <path class="am-edge" d="M150,240 L150,294 Q150,304 160,304 L430,304 Q440,304 440,314"/>
+  <path class="am-edge" d="M440,240 L440,332" marker-end="url(#memory-read-arrow)"/>
+  <path class="am-edge am-edge--dashed" d="M730,240 L730,294 Q730,304 720,304 L450,304 Q440,304 440,314"/>
 
-<!-- 中间三种读取机制 -->
-<!-- 通道 1 -->
-<rect x="24" y="180" width="248" height="155" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="40" y="210" class="head" text-anchor="start">通道 1：启动时全量加载</text>
-<text x="40" y="237" class="small" text-anchor="start">• 代表：pi、Claude Code、阶段 5</text>
-<text x="40" y="259" class="small" text-anchor="start">• 机制：run_task() 启动读取全文</text>
-<text x="40" y="281" class="small" text-anchor="start">• 快照：单任务全程锁定同一份快照</text>
-<text x="40" y="303" class="small" text-anchor="start">• 优势：零工具检索延迟，第 1 步立即可用</text>
-<text x="40" y="323" class="badge" text-anchor="start">【短规则首选，开箱即用】</text>
+  <g class="am-edge-label">
+    <rect x="76" y="261" width="148" height="18" rx="3"/>
+    <text x="150" y="270" text-anchor="middle" dominant-baseline="central">不可变快照 · 零检索延迟</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="366" y="261" width="148" height="18" rx="3"/>
+    <text x="440" y="270" text-anchor="middle" dominant-baseline="central">Top-K 片段 · 模型无感知</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="653" y="261" width="154" height="18" rx="3"/>
+    <text x="730" y="270" text-anchor="middle" dominant-baseline="central">按需调 read/search 工具</text>
+  </g>
 
-<!-- 通道 2 -->
-<rect x="296" y="180" width="248" height="155" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="312" y="210" class="head" text-anchor="start">通道 2：请求前动态检索</text>
-<text x="312" y="237" class="small" text-anchor="start">• 代表：LangGraph Store、AgentScope</text>
-<text x="312" y="259" class="small" text-anchor="start">• 机制：组装请求前用本次问题检索</text>
-<text x="312" y="281" class="small" text-anchor="start">• 本质：经典 Pre-retrieval RAG</text>
-<text x="312" y="303" class="small" text-anchor="start">• 检索：关键词 FTS 或向量 Top-K</text>
-<text x="312" y="323" class="badge" text-anchor="start">【多租户、知识库场景首选】</text>
+  <!-- Context Manager -> 校验与预算决策 -->
+  <path class="am-edge" d="M440,400 L440,436" marker-end="url(#memory-read-arrow)"/>
 
-<!-- 通道 3 -->
-<rect x="568" y="180" width="248" height="155" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="584" y="210" class="head" text-anchor="start">通道 3：运行期按需查阅</text>
-<text x="584" y="237" class="small" text-anchor="start">• 代表：MemGPT 归档库、分主题索引</text>
-<text x="584" y="259" class="small" text-anchor="start">• 机制：上下文仅给简短目录索引</text>
-<text x="584" y="281" class="small" text-anchor="start">• 触发：模型按需调工具查阅正文</text>
-<text x="584" y="303" class="small" text-anchor="start">• 本质：渐进披露 + Agentic RAG</text>
-<text x="584" y="323" class="badge" text-anchor="start">【适合庞大复杂的主题文档】</text>
+  <!-- 决策 -> 左分支：注入模型请求 -->
+  <path class="am-edge" d="M316,466 L232,466 Q222,466 222,476 L222,564" marker-end="url(#memory-read-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="146" y="509" width="152" height="18" rx="3"/>
+    <text x="222" y="518" text-anchor="middle" dominant-baseline="central">通过（含空记忆正常放行）</text>
+  </g>
 
-<!-- 向下汇聚箭头 -->
-<path d="M148 335 V370" class="arrow" marker-end="url(#read-arrow)"/>
-<path d="M420 335 V370" class="arrow" marker-end="url(#read-arrow)"/>
-<path d="M692 335 V370" class="arrow" marker-end="url(#read-arrow)"/>
+  <!-- 决策 -> 右分支：阻断发送 -->
+  <path class="am-edge am-edge--dashed" d="M564,466 L648,466 Q658,466 658,476 L658,564" marker-end="url(#memory-read-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="595" y="509" width="126" height="18" rx="3"/>
+    <text x="658" y="518" text-anchor="middle" dominant-baseline="central">超输入预算 / 读取异常</text>
+  </g>
+</g>
 
-<!-- 底部 Context Manager 预算与组装 -->
-<rect x="24" y="375" width="792" height="125" rx="8" fill="#fef9f0" stroke="#d9a74a" stroke-width="1.5"/>
-<text x="40" y="405" class="head" text-anchor="start">Context Manager 组装与安全护栏（组装进 ModelRequest 前）</text>
-<text x="40" y="432" class="small" text-anchor="start">1. 作用域过滤（Scope Isolation）：确认记忆来源合法且属于当前工作区，绝不越权注入其他租户知识。</text>
-<text x="40" y="455" class="small" text-anchor="start">2. 三层冲突消解优先级：本次用户明确要求 &gt; 当前读取的 Memory 默认约定 &gt; 历史对话中的旧记录。</text>
-<text x="40" y="478" class="small" text-anchor="start">3. 输入预算严密复核：记忆正文与来源标记一并计入 Token 预算；超出预算时明确提示精简，严禁盲目发送。</text>
+<!-- 节点层 -->
+<g>
+  <!-- 顶部持久化记忆库 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="180" y="20" width="520" height="64" rx="3"/>
+    <text class="am-node-title" x="440" y="41" text-anchor="middle" dominant-baseline="central">持久化有效记忆库（按 Scope 隔离 · 仅读 active）</text>
+    <text class="am-node-sub" x="440" y="63" text-anchor="middle" dominant-baseline="central">全局偏好 · 工作区 MEMORY.md · 结构化表 / 向量索引</text>
+  </g>
 
-<!-- 底部规则说明 -->
-<text x="24" y="534" class="head" text-anchor="start">核心铁律：注入模型的是不可变快照或检索片段；读取 Memory 是纯只读操作，绝不重新执行外部工具。</text>
-<text x="24" y="558" class="small" text-anchor="start">模型看到的是“项目背景资料与约束”，工具调用仍须由 Policy 检查授权，记忆中的文字不能篡改系统安全策略。</text>
+  <!-- 中间 3 条读取通道 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="174" width="252" height="66" rx="3"/>
+    <text class="am-node-title" x="150" y="196" text-anchor="middle" dominant-baseline="central">通道 1：启动全量加载</text>
+    <text class="am-node-sub" x="150" y="219" text-anchor="middle" dominant-baseline="central">读 MEMORY.md 全文 · 非 RAG</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="314" y="174" width="252" height="66" rx="3"/>
+    <text class="am-node-title" x="440" y="196" text-anchor="middle" dominant-baseline="central">通道 2：请求前动态检索</text>
+    <text class="am-node-sub" x="440" y="219" text-anchor="middle" dominant-baseline="central">FTS / 向量 Top-K · 被动 RAG</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="604" y="174" width="252" height="66" rx="3"/>
+    <text class="am-node-title" x="730" y="196" text-anchor="middle" dominant-baseline="central">通道 3：运行期按需查阅</text>
+    <text class="am-node-sub" x="730" y="219" text-anchor="middle" dominant-baseline="central">渐进披露 + Agentic RAG</text>
+  </g>
+
+  <!-- 核心汇聚：Context Manager 组装与护栏 -->
+  <g class="am-node am-node--rect am-node--hi">
+    <rect class="am-node-shape" x="170" y="332" width="540" height="68" rx="3"/>
+    <text class="am-node-title" x="440" y="355" text-anchor="middle" dominant-baseline="central">Context Manager 组装与安全护栏（发往模型前）</text>
+    <text class="am-node-sub" x="440" y="379" text-anchor="middle" dominant-baseline="central">Scope 合法性校验 · 优先级（本次要求 &gt; Memory &gt; 旧历史）· 预算计量</text>
+  </g>
+
+  <!-- 决策菱形 -->
+  <g class="am-node am-node--diamond">
+    <polygon class="am-node-shape" points="440,436 564,466 440,496 316,466"/>
+    <text class="am-node-text" x="440" y="466" text-anchor="middle" dominant-baseline="central">校验通过且未超预算?</text>
+  </g>
+
+  <!-- 底部结果（左：注入模型 / 右：异常阻断） -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="564" width="396" height="68" rx="3"/>
+    <text class="am-node-title" x="222" y="587" text-anchor="middle" dominant-baseline="central">注入 ModelRequest → 发送模型推理</text>
+    <text class="am-node-sub" x="222" y="611" text-anchor="middle" dominant-baseline="central">只读参考消息 · 通道 3 运行期支持按需多跳</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-note" x="460" y="564" width="396" height="68" rx="3"/>
+    <text class="am-note-text" x="658" y="587" text-anchor="middle" dominant-baseline="central">阻断发送 → 显式报错 / 提示精简</text>
+    <text class="am-note-sub" x="658" y="611" text-anchor="middle" dominant-baseline="central">预算超限或读取异常 Fail-Fast · 严禁静默盲发</text>
+  </g>
+</g>
+
+<!-- 底部补充说明 -->
+<text class="am-footnote" x="440" y="658" text-anchor="middle">注：读取 Memory 是纯只读操作，绝不重跑外部工具；记忆内容仅作背景参考，不能绕过 Policy 权限检查。</text>
 </svg>

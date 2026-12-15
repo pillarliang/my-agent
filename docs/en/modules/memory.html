@@ -220,8 +220,8 @@
                 <p>Writing memory can be human-driven, model-driven, or automated in the background. Across Markdown and
                   databases alike, writes follow three main channels:</p>
               </div>
-              <figure class="am-diagram"><img class="lesson-svg" src="../../assets/diagrams/memory-write-paths.svg"
-                  width="840" height="580" alt="Three channels for Memory writing and knowledge persistence"
+              <figure class="am-diagram am-flow"><img class="lesson-svg" src="../../assets/diagrams/memory-write-paths.svg?v=2"
+                  width="880" height="618" alt="Memory write pipeline flowchart: three channels converge at the unified governance gate before persisting, replacing conflicts, or rejecting invalid writes"
                   loading="lazy">
                 <figcaption>Memory write mechanisms: manual editing vs. in-conversation tool calls vs. offline
                   background reflection.</figcaption>
@@ -250,8 +250,8 @@
                 <p>Saved knowledge must be assembled into model prompts at the appropriate moment to take effect. Three
                   primary retrieval channels exist:</p>
               </div>
-              <figure class="am-diagram"><img class="lesson-svg" src="../../assets/diagrams/memory-read-paths.svg"
-                  width="840" height="580" alt="Three channels for Memory reading and model injection" loading="lazy">
+              <figure class="am-diagram am-flow"><img class="lesson-svg" src="../../assets/diagrams/memory-read-paths.svg?v=2"
+                  width="880" height="676" alt="Memory read and injection flowchart: persistent memory store fans out to startup full load, per-request dynamic retrieval, and on-demand tool inspection before Context Manager validation and budget gating" loading="lazy">
                 <figcaption>Memory read mechanisms: startup full load vs. per-request dynamic retrieval vs. on-demand
                   tool inspection.</figcaption>
               </figure>
@@ -532,25 +532,12 @@
                   <li><strong>How the Three Tiers Write and Interact</strong>:
                     <p>Core rule: <strong>no auto-sync exists between Recall and Archival; all data flows through
                         Working Context.</strong></p>
-                    <pre><code>                ┌──────────────────────────┐
-                │     DB blocks table      │
-                └──────────┬───▲───────────┘
-     ① Auto-loaded/request │   │ ② Model calls core_memory_append/replace
-                           ▼   │
-┌────────────────────────────────────────────────────────┐
-│ Working Context (Prompt: [Core Memory] + recent turns) │
-└───────┬──────▲──────────────────────────┬──────▲───────┘
-        │      │                          │      │
-③Harness│      │④Model calls              │⑤Model│⑥Model calls
-auto-   │      │conversation_search       │insert│archival_search
-appends │      │                          │(or   │
-(evicts │      │                          │ingest│
-oldest) ▼      │                          ▼      │
-┌──────────────────────────┐      ┌──────────────────────────┐
-│ Recall Storage (messages)│      │ Archival Storage (Vector)│
-│  Full raw message table  │      │  LLM notes + raw chunks  │
-└──────────────────────────┘      └──────────────────────────┘
-                (No direct auto-sync between the two)</code></pre>
+                    <figure class="am-diagram am-flow"><img class="lesson-svg"
+                        src="../../assets/diagrams/memory-letta-tiers.svg" width="920" height="470"
+                        alt="MemGPT / Letta three-tier memory flow: Working Context acts as the central hub connecting blocks table, Recall Storage, and Archival Storage with no direct sync between Recall and Archival"
+                        loading="lazy">
+                      <figcaption>MemGPT / Letta three-tier flow: Working Context serves as the hub; no auto-sync exists between Recall and Archival.</figcaption>
+                    </figure>
                     <ol>
                       <li><strong>Core Memory Block ⇄ <code>blocks</code> Table</strong>: Core Memory is a dedicated
                         block inside Working Context's System Prompt. Before each model call, the harness loads the
@@ -765,9 +752,10 @@ oldest) ▼      │                          ▼      │
                         <td>MemGPT / Letta</td>
                         <td><strong>Persona-driven, perpetual companions</strong> (AI companions, game NPCs, 1-on-1
                           tutors)</td>
-                        <td>Working Context + Vector DB + Event Store</td>
+                        <td>Working Context (Persistent DB) + Recall Storage (Persistent DB) + Archival Storage (Vector
+                          DB)</td>
                         <td>Model invokes internal tools to update its own memory</td>
-                        <td>Core Memory fully visible each step; Archival searched on demand</td>
+                        <td>Core Memory auto-injected each step; Recall and Archival searched on demand via tools</td>
                         <td>Perpetual evolution across unbounded conversation rounds</td>
                         <td>Heavy reliance on model judgment; hallucination risk; rarely used in serious productivity
                           tools</td>

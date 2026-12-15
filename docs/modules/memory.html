@@ -177,8 +177,8 @@
                 <h4>4.1 写路径（Write Pipeline）：知识如何沉淀落盘？</h4>
                 <p>知识写入可以由人工主导，也可以由模型或后台流程辅助。无论底层是 Markdown 还是数据库，写入都可以归纳为三条通道：</p>
               </div>
-              <figure class="am-diagram"><img class="lesson-svg" src="../assets/diagrams/memory-write-paths.svg"
-                  width="840" height="580" alt="Memory 写入与知识沉淀的三条通道" loading="lazy">
+              <figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/memory-write-paths.svg?v=2"
+                  width="880" height="618" alt="Memory 写入与知识沉淀流程图：三条写入通道汇聚至统一沉淀治理关卡，经准入与冲突判定后分别执行新增写入、冲突替代或拦截丢弃" loading="lazy">
                 <figcaption>Memory 写入与沉淀机制：人工录入 vs 对话工具调用 vs 离线反思提炼。</figcaption>
               </figure>
               <div class="am-md">
@@ -200,8 +200,8 @@
                 <h4>4.2 读路径（Read Pipeline）：知识如何进入模型输入？</h4>
                 <p>知识保存后，必须在恰当的时机组装到模型请求中才能真正生效。常见的读取注入方式同样有三条通道：</p>
               </div>
-              <figure class="am-diagram"><img class="lesson-svg" src="../assets/diagrams/memory-read-paths.svg"
-                  width="840" height="580" alt="Memory 读取与注入模型的三条通道" loading="lazy">
+              <figure class="am-diagram am-flow"><img class="lesson-svg" src="../assets/diagrams/memory-read-paths.svg?v=2"
+                  width="880" height="676" alt="Memory 读取与注入模型流程图：持久化有效记忆库经启动全量加载、请求前动态检索与运行期按需查阅三条通道汇聚至 Context Manager 安全护栏，校验通过后注入模型请求，超预算或读取异常则显式阻断" loading="lazy">
                 <figcaption>Memory 读取与注入机制：启动全量加载 vs 请求前动态检索 vs 运行期按需查阅。</figcaption>
               </figure>
               <div class="am-md">
@@ -437,24 +437,12 @@
                   </li>
                   <li><strong>三层如何写入与交互</strong>：
                     <p>核心规则：<strong>Recall 与 Archival 之间没有自动同步，一切流转都以 Working Context 为中枢。</strong></p>
-                    <pre><code>                ┌──────────────────────────┐
-                │   数据库 blocks 表        │
-                └──────────┬───▲───────────┘
-         ①每次请求自动加载  │   │ ②模型调 core_memory_append/replace 触发更新
-                           ▼   │
-┌────────────────────────────────────────────────────────┐
-│ Working Context（上下文窗口：[Core Memory 区块] + 近期对话）│
-└───────┬──────▲──────────────────────────┬──────▲───────┘
-        │      │                          │      │
-③系统自动│      │④模型调                    │⑤模型调│⑥模型调
-追加落库 │      │conversation_search 捞回  │insert│search 召回
-(窗口满时│      │                          │写入  │(或外部导入)
-踢出旧话)▼      │                          ▼      │
-┌──────────────────────────┐      ┌──────────────────────────┐
-│ Recall Storage (messages)│      │ Archival Storage (向量库) │
-│     全部原始对话流水表     │      │   长期笔记 + 导入文档切片  │
-└──────────────────────────┘      └──────────────────────────┘
-                 （两者之间无自动同步通道）</code></pre>
+                    <figure class="am-diagram am-flow"><img class="lesson-svg"
+                        src="../assets/diagrams/memory-letta-tiers.svg" width="920" height="470"
+                        alt="MemGPT / Letta 三层记忆架构流转图：Working Context 为中枢，通过 ①–⑥ 双向读写 blocks 表、Recall Storage 与 Archival Storage，Recall 与 Archival 之间无自动同步"
+                        loading="lazy">
+                      <figcaption>MemGPT / Letta 三层记忆流转：一切读写以 Working Context 为中枢，Recall 与 Archival 之间无自动同步。</figcaption>
+                    </figure>
                     <ol>
                       <li><strong>Core Memory 区块 ⇄ <code>blocks</code> 表</strong>：Core Memory 是 Working Context 里 System
                         Prompt 内的固定记忆区块。每次请求前系统从 <code>blocks</code> 表读入最新 <code>persona</code> / <code>human</code>；模型调
@@ -597,9 +585,9 @@
                         <td><strong>分层内存与自管理</strong></td>
                         <td>MemGPT / Letta</td>
                         <td><strong>强人设、超长周期陪伴型 Agent</strong>（AI 伴侣、游戏 NPC、一对一导师）</td>
-                        <td>Working Context + 向量库 + 事件库</td>
+                        <td>Working Context（持久化 DB）+ Recall Storage（持久化 DB）+ Archival Storage（向量库）</td>
                         <td>模型在对话中自主调用内置工具更新自身记忆</td>
-                        <td>Core Memory 每步全量可见，归档库由模型按需调工具检索</td>
+                        <td>Core Memory 每步自动注入，Recall 与 Archival 由模型按需调工具检索</td>
                         <td>支持无限轮次演进，Agent 自主演化人设与认知</td>
                         <td>重度依赖模型决策水平，易产生幻觉与无效调用，严肃工具极少照搬</td>
                       </tr>

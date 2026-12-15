@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 920 470" role="img" aria-labelledby="letta-title letta-desc">
+<title id="letta-title">MemGPT / Letta 三层记忆架构流转图</title>
+<desc id="letta-desc">展示数据库 blocks 表、Working Context、Recall Storage 与 Archival Storage 之间的 ①–⑥ 双向读写流转，一切以 Working Context 为中枢，Recall 与 Archival 之间无自动同步。</desc>
+<style>.am-diagram { margin: 0; overflow-x: auto; text-align: center; }
+.am-diagram svg { max-width: 100%; height: auto; font-family: var(--font-sans, sans-serif); }
+.am-diagram text { fill: var(--ink, #16181d); font-size: 13px; }
+.am-node-shape { fill: var(--node-fill, var(--paper, #ffffff)); stroke: var(--node-stroke, var(--line, #1d2026)); stroke-width: var(--node-width, var(--bw, 1.5px)); filter: var(--node-shadow, none); }
+.am-node--rect .am-node-shape { rx: var(--node-radius, 3px); }
+.am-node--hi .am-node-shape { fill: var(--hi-fill, var(--accent-bg, #e4ecf8)); stroke: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-diagram .am-node-text { fill: var(--node-text, var(--ink, #16181d)); }
+.am-diagram .am-node-title { fill: var(--node-text, var(--ink, #16181d)); font-weight: 600; font-size: 13px; }
+.am-diagram .am-node-sub { fill: var(--ink-2, #4b5260); font-size: 12px; }
+.am-node--hi .am-node-title { fill: var(--hi-text, var(--accent, #1d5fbf)); font-weight: 600; }
+.am-node--hi .am-node-sub { fill: var(--hi-text, var(--accent, #1d5fbf)); font-size: 12px; }
+.am-edge { fill: none; stroke: var(--edge-color, var(--ink-2, #4b5260)); stroke-width: var(--edge-width, 1.3); }
+.am-edge--dashed { stroke-dasharray: 5 4; }
+.am-edge--warn { fill: none; stroke: var(--warn, #a8620a); stroke-width: 1.3; stroke-dasharray: 4 4; }
+.am-arrow { fill: var(--edge-color, var(--ink-2, #4b5260)); }
+.am-edge-label rect { fill: var(--paper, #ffffff); }
+.am-diagram .am-edge-label text { fill: var(--edge-label, var(--accent, #1d5fbf)); font-size: 11.5px; }
+.am-diagram .am-edge-label .am-edge-sub { fill: var(--ink-2, #4b5260); font-size: 10.5px; }
+.am-note { fill: var(--note-fill, var(--warn-bg, #fdf3e2)); stroke: var(--note-stroke, var(--warn, #a8620a)); stroke-width: var(--note-width, 1.3); rx: var(--node-radius, 3px); }
+.am-diagram .am-note-text { fill: var(--warn, #a8620a); font-weight: 600; font-size: 12px; }
+.am-diagram .am-footnote { fill: var(--ink-2, #4b5260); font-size: 11.5px; }
+svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#16181d}
+</style>
+<defs>
+  <marker id="letta-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="am-arrow" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+
+<!-- 连线层 -->
+<g>
+  <!-- ① blocks 表 -> Working Context -->
+  <path class="am-edge" d="M344,84 L344,186" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="256" y="118" width="176" height="34" rx="3"/>
+    <text x="344" y="128" text-anchor="middle" dominant-baseline="central">① 每次请求自动加载</text>
+    <text class="am-edge-sub" x="344" y="143" text-anchor="middle" dominant-baseline="central">读入 System Prompt 区块</text>
+  </g>
+
+  <!-- ② Working Context -> blocks 表 -->
+  <path class="am-edge" d="M576,186 L576,84" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="480" y="118" width="192" height="34" rx="3"/>
+    <text x="576" y="128" text-anchor="middle" dominant-baseline="central">② 模型更新 Core Memory</text>
+    <text class="am-edge-sub" x="576" y="143" text-anchor="middle" dominant-baseline="central">core_memory_append / replace</text>
+  </g>
+
+  <!-- ③ Working Context -> Recall Storage -->
+  <path class="am-edge" d="M110,254 L110,358" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="40" y="289" width="140" height="34" rx="3"/>
+    <text x="110" y="299" text-anchor="middle" dominant-baseline="central">③ 系统自动追加落库</text>
+    <text class="am-edge-sub" x="110" y="314" text-anchor="middle" dominant-baseline="central">窗口满时踢出旧话</text>
+  </g>
+
+  <!-- ④ Recall Storage -> Working Context -->
+  <path class="am-edge am-edge--dashed" d="M286,358 L286,254" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="216" y="289" width="140" height="34" rx="3"/>
+    <text x="286" y="299" text-anchor="middle" dominant-baseline="central">④ 模型按需检索捞回</text>
+    <text class="am-edge-sub" x="286" y="314" text-anchor="middle" dominant-baseline="central">conversation_search</text>
+  </g>
+
+  <!-- ⑤ Working Context -> Archival Storage -->
+  <path class="am-edge" d="M634,254 L634,358" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="559" y="289" width="150" height="34" rx="3"/>
+    <text x="634" y="299" text-anchor="middle" dominant-baseline="central">⑤ 写入笔记 / 外部导入</text>
+    <text class="am-edge-sub" x="634" y="314" text-anchor="middle" dominant-baseline="central">archival_memory_insert</text>
+  </g>
+
+  <!-- ⑥ Archival Storage -> Working Context -->
+  <path class="am-edge am-edge--dashed" d="M810,358 L810,254" marker-end="url(#letta-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="735" y="289" width="150" height="34" rx="3"/>
+    <text x="810" y="299" text-anchor="middle" dominant-baseline="central">⑥ 模型语义检索召回</text>
+    <text class="am-edge-sub" x="810" y="314" text-anchor="middle" dominant-baseline="central">archival_memory_search</text>
+  </g>
+
+  <!-- Recall <-> Archival 阻断连线 -->
+  <path class="am-edge--warn" d="M372,392 L548,392"/>
+</g>
+
+<!-- 节点层 -->
+<g>
+  <!-- 顶部：数据库 blocks 表 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="250" y="20" width="420" height="64" rx="3"/>
+    <text class="am-node-title" x="460" y="41" text-anchor="middle" dominant-baseline="central">数据库 blocks 表（Core Memory 持久层）</text>
+    <text class="am-node-sub" x="460" y="63" text-anchor="middle" dominant-baseline="central">保存受限的 persona 人设与 human 用户画像</text>
+  </g>
+
+  <!-- 中枢：Working Context -->
+  <g class="am-node am-node--rect am-node--hi">
+    <rect class="am-node-shape" x="24" y="186" width="872" height="68" rx="3"/>
+    <text class="am-node-title" x="460" y="209" text-anchor="middle" dominant-baseline="central">Working Context（上下文窗口 · 一切流转的中枢）</text>
+    <text class="am-node-sub" x="460" y="233" text-anchor="middle" dominant-baseline="central">系统指令 + [Core Memory 区块] + 近期对话与压缩摘要</text>
+  </g>
+
+  <!-- 底部左：Recall Storage -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="358" width="348" height="68" rx="3"/>
+    <text class="am-node-title" x="198" y="381" text-anchor="middle" dominant-baseline="central">Recall Storage（messages 关系表）</text>
+    <text class="am-node-sub" x="198" y="405" text-anchor="middle" dominant-baseline="central">全部原始对话与工具流水 · 永不丢失原文</text>
+  </g>
+
+  <!-- 底部中：无自动同步提示 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-note" x="396" y="376" width="128" height="32" rx="3"/>
+    <text class="am-note-text" x="460" y="392" text-anchor="middle" dominant-baseline="central">✕ 无自动同步</text>
+  </g>
+
+  <!-- 底部右：Archival Storage -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="548" y="358" width="348" height="68" rx="3"/>
+    <text class="am-node-title" x="722" y="381" text-anchor="middle" dominant-baseline="central">Archival Storage（向量库 · pgvector）</text>
+    <text class="am-node-sub" x="722" y="405" text-anchor="middle" dominant-baseline="central">模型长期笔记 + 外部导入文档切片</text>
+  </g>
+</g>
+
+<!-- 底部补充说明 -->
+<text class="am-footnote" x="460" y="452" text-anchor="middle">注：Recall 中的原始对话须经模型在窗口中看到或查出，再提炼写入 Archival；运行中途修改 Core Memory 会破坏 Prompt Cache。</text>
+</svg>

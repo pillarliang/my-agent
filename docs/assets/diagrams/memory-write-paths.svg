@@ -1,70 +1,144 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" role="img" aria-labelledby="write-title write-desc">
-<title id="write-title">Memory 写入与知识沉淀的三条通道</title>
-<desc id="write-desc">展示用户直接录入、对话中工具调用以及会话后离线反思三种写入沉淀路径，及其校验、去噪与持久化流程。</desc>
-<style>
-  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #172133; font-size: 15px; }
-  .head { font-size: 18px; font-weight: 650; }
-  .title { font-size: 20px; font-weight: 700; fill: #172133; }
-  .small { font-size: 13.5px; fill: #526176; }
-  .badge { font-size: 12px; font-weight: 600; fill: #1d5fbf; }
-  .arrow { fill: none; stroke: #40516b; stroke-width: 1.6; }
+<svg xmlns="http://www.w3.org/2000/svg" class="am-diagram" viewBox="0 0 880 618" role="img" aria-labelledby="memory-write-title memory-write-desc">
+<title id="memory-write-title">Memory 写入与知识沉淀机制流程图</title>
+<desc id="memory-write-desc">展示人工直接录入、对话工具调用与离线反思提炼三条写入通道如何汇聚至统一沉淀治理关卡，经准入与冲突判定后分别执行新增写入、冲突替代或拦截丢弃。</desc>
+<style>.am-diagram { margin: 0; overflow-x: auto; text-align: center; }
+.am-diagram svg { max-width: 100%; height: auto; font-family: var(--font-sans, sans-serif); }
+.am-diagram text { fill: var(--ink, #16181d); font-size: 13px; }
+.am-node-shape { fill: var(--node-fill, var(--paper, #ffffff)); stroke: var(--node-stroke, var(--line, #1d2026)); stroke-width: var(--node-width, var(--bw, 1.5px)); filter: var(--node-shadow, none); }
+.am-node--rect .am-node-shape { rx: var(--node-radius, 3px); }
+.am-node--hi .am-node-shape { fill: var(--hi-fill, var(--accent-bg, #e4ecf8)); stroke: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-diagram .am-node-text { fill: var(--node-text, var(--ink, #16181d)); }
+.am-diagram .am-node-title { fill: var(--node-text, var(--ink, #16181d)); font-weight: 600; font-size: 13px; }
+.am-diagram .am-node-sub { fill: var(--ink-2, #4b5260); font-size: 12px; }
+.am-node--hi .am-node-title { fill: var(--hi-text, var(--accent, #1d5fbf)); font-weight: 600; }
+.am-node--hi .am-node-sub { fill: var(--hi-text, var(--accent, #1d5fbf)); font-size: 12px; }
+.am-edge { fill: none; stroke: var(--edge-color, var(--ink-2, #4b5260)); stroke-width: var(--edge-width, 1.3); }
+.am-edge--hi { fill: none; stroke: var(--hi-stroke, var(--accent, #1d5fbf)); stroke-width: 1.4; }
+.am-edge--dashed { stroke-dasharray: 5 4; }
+.am-arrow { fill: var(--edge-color, var(--ink-2, #4b5260)); }
+.am-arrow--hi { fill: var(--hi-stroke, var(--accent, #1d5fbf)); }
+.am-edge-label rect { fill: var(--paper, #ffffff); }
+.am-diagram .am-edge-label text { fill: var(--edge-label, var(--accent, #1d5fbf)); font-size: 11.5px; }
+.am-note { fill: var(--note-fill, var(--warn-bg, #fdf3e2)); stroke: var(--note-stroke, var(--warn, #a8620a)); stroke-width: var(--note-width, 1.3); rx: var(--node-radius, 3px); }
+.am-diagram .am-note-text { fill: var(--warn, #a8620a); font-weight: 600; font-size: 13px; }
+.am-diagram .am-note-sub { fill: var(--warn, #a8620a); font-size: 12px; }
+.am-diagram .am-footnote { fill: var(--ink-2, #4b5260); font-size: 11.5px; }
+svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#16181d}
 </style>
 <defs>
-  <marker id="write-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-    <path d="M0 0 L10 5 L0 10 Z" fill="#40516b"/>
+  <marker id="memory-write-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="am-arrow" d="M0,0 L10,5 L0,10 z"/>
   </marker>
 </defs>
 
-<!-- 顶部大标题 -->
-<text x="24" y="32" class="title" text-anchor="start">Memory 写入与知识沉淀的三条通道</text>
+<!-- 连线层 -->
+<g>
+  <!-- 三条通道汇聚 -> 统一沉淀治理关卡 -->
+  <path class="am-edge" d="M150,84 L150,138 Q150,148 160,148 L430,148 Q440,148 440,158"/>
+  <path class="am-edge" d="M440,84 L440,176" marker-end="url(#memory-write-arrow)"/>
+  <path class="am-edge am-edge--dashed" d="M730,84 L730,138 Q730,148 720,148 L450,148 Q440,148 440,158"/>
 
-<!-- 顶部三种写入触发源 -->
-<!-- 通道 A -->
-<rect x="24" y="55" width="248" height="145" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="40" y="85" class="head" text-anchor="start">通道 A：人工直接录入</text>
-<text x="40" y="112" class="small" text-anchor="start">• 触发主体：开发者手动编辑 / CLI</text>
-<text x="40" y="134" class="small" text-anchor="start">• 载体形式：MEMORY.md、CLAUDE.md</text>
-<text x="40" y="156" class="small" text-anchor="start">• 核心优势：100% 确定、零模型消耗</text>
-<text x="40" y="178" class="badge" text-anchor="start">【最稳健，零幻觉风险】</text>
+  <g class="am-edge-label">
+    <rect x="88" y="105" width="124" height="18" rx="3"/>
+    <text x="150" y="114" text-anchor="middle" dominant-baseline="central">人工直写 · 零幻觉</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="367" y="105" width="146" height="18" rx="3"/>
+    <text x="440" y="114" text-anchor="middle" dominant-baseline="central">须过 Policy / 人工确认</text>
+  </g>
+  <g class="am-edge-label">
+    <rect x="657" y="105" width="146" height="18" rx="3"/>
+    <text x="730" y="114" text-anchor="middle" dominant-baseline="central">会话后异步 · 候选事实</text>
+  </g>
 
-<!-- 通道 B -->
-<rect x="296" y="55" width="248" height="145" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="312" y="85" class="head" text-anchor="start">通道 B：对话中工具写入</text>
-<text x="312" y="112" class="small" text-anchor="start">• 触发主体：模型在会话中检测到规则</text>
-<text x="312" y="134" class="small" text-anchor="start">• 载体形式：memory_write 工具调用</text>
-<text x="312" y="156" class="small" text-anchor="start">• 核心控制：经 Policy 鉴权或用户确认</text>
-<text x="312" y="178" class="badge" text-anchor="start">【即时生效，受权限约束】</text>
+  <!-- 治理关卡 -> 准入与冲突判定 -->
+  <path class="am-edge" d="M440,244 L440,280" marker-end="url(#memory-write-arrow)"/>
 
-<!-- 通道 C -->
-<rect x="568" y="55" width="248" height="145" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="584" y="85" class="head" text-anchor="start">通道 C：会话后离线提炼</text>
-<text x="584" y="112" class="small" text-anchor="start">• 触发主体：后台独立 Reflection 任务</text>
-<text x="584" y="134" class="small" text-anchor="start">• 载体形式：扫描 SessionLog 提炼事实</text>
-<text x="584" y="156" class="small" text-anchor="start">• 核心优势：异步批量，不增加交互耗时</text>
-<text x="584" y="178" class="badge" text-anchor="start">【自动化高，须去重去噪】</text>
+  <!-- 判定 -> 左分支：新增写入 -->
+  <path class="am-edge" d="M326,310 L160,310 Q150,310 150,320 L150,416" marker-end="url(#memory-write-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="93" y="369" width="114" height="18" rx="3"/>
+    <text x="150" y="378" text-anchor="middle" dominant-baseline="central">通过 · 全新事实</text>
+  </g>
 
-<!-- 汇聚连线 -->
-<path d="M148 200 V235" class="arrow" marker-end="url(#write-arrow)"/>
-<path d="M420 200 V235" class="arrow" marker-end="url(#write-arrow)"/>
-<path d="M692 200 V235" class="arrow" marker-end="url(#write-arrow)"/>
+  <!-- 判定 -> 中分支：冲突替代 -->
+  <path class="am-edge" d="M440,340 L440,416" marker-end="url(#memory-write-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="371" y="369" width="138" height="18" rx="3"/>
+    <text x="440" y="378" text-anchor="middle" dominant-baseline="central">通过 · 与旧约定冲突</text>
+  </g>
 
-<!-- 中间校验与治理关卡 -->
-<rect x="24" y="240" width="792" height="130" rx="8" fill="#eff6ff" stroke="#7ca4d8" stroke-width="1.5"/>
-<text x="40" y="270" class="head" text-anchor="start">统一沉淀治理关卡（写入与持久化前的核心边界）</text>
-<text x="40" y="298" class="small" text-anchor="start">1. 作用域绑定（Scope）：绑定当前项目工作区路径或用户 ID，严防越界污染其他项目。</text>
-<text x="40" y="323" class="small" text-anchor="start">2. 去噪与防幻觉检验：严格剔除模型临时猜测与偶发报错，仅保留经确认的项目硬性事实与偏好。</text>
-<text x="40" y="348" class="small" text-anchor="start">3. 冲突判定与版本替代：遇到新旧约定冲突时，更新条目并标记旧约定为 superseded，留存溯源依据。</text>
+  <!-- 判定 -> 右分支：拦截丢弃 -->
+  <path class="am-edge am-edge--dashed" d="M554,310 L720,310 Q730,310 730,320 L730,506" marker-end="url(#memory-write-arrow)"/>
+  <g class="am-edge-label">
+    <rect x="669" y="369" width="122" height="18" rx="3"/>
+    <text x="730" y="378" text-anchor="middle" dominant-baseline="central">越权 / 噪声 / 幻觉</text>
+  </g>
 
-<!-- 向下箭头 -->
-<path d="M420 370 V405" class="arrow" marker-end="url(#write-arrow)"/>
+  <!-- 新增写入 + 冲突替代 汇聚 -> 持久化存储 -->
+  <path class="am-edge" d="M150,452 L150,466 Q150,476 160,476 L285,476 Q295,476 295,486 L295,506" marker-end="url(#memory-write-arrow)"/>
+  <path class="am-edge" d="M440,452 L440,466 Q440,476 430,476 L305,476 Q295,476 295,486"/>
+</g>
 
-<!-- 底部持久化介质 -->
-<rect x="24" y="410" width="792" height="90" rx="8" fill="#f4f7fb" stroke="#c2cddd" stroke-width="1.5"/>
-<text x="40" y="438" class="head" text-anchor="start">持久化存储介质（按系统复杂度选择）</text>
-<text x="40" y="465" class="small" text-anchor="start">• 项目 Markdown 文件（MEMORY.md / AGENTS.md） —— 人工友好、支持 Git 协同审查</text>
-<text x="40" y="487" class="small" text-anchor="start">• 结构化数据库（SQLite / Postgres）/ 向量知识库 —— 支持多租户多维筛选与模糊语义检索</text>
+<!-- 节点层 -->
+<g>
+  <!-- 顶部 3 条写入通道 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="20" width="252" height="64" rx="3"/>
+    <text class="am-node-title" x="150" y="41" text-anchor="middle" dominant-baseline="central">通道 A：人工直接录入</text>
+    <text class="am-node-sub" x="150" y="63" text-anchor="middle" dominant-baseline="central">编辑 MEMORY.md · /memory 命令</text>
+  </g>
 
-<!-- 底部核心铁律说明 -->
-<text x="24" y="534" class="head" text-anchor="start">核心铁律：单次任务内锁定不可变快照；沉淀 Memory 绝不物理篡改过去的真实 SessionLog。</text>
-<text x="24" y="558" class="small" text-anchor="start">无论哪种通道写入，更新只在下一次任务启动时读取生效；已发生的历史记录必须保持只追加审计完整性。</text>
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="314" y="20" width="252" height="64" rx="3"/>
+    <text class="am-node-title" x="440" y="41" text-anchor="middle" dominant-baseline="central">通道 B：对话工具调用</text>
+    <text class="am-node-sub" x="440" y="63" text-anchor="middle" dominant-baseline="central">模型调用 memory_write 工具</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="604" y="20" width="252" height="64" rx="3"/>
+    <text class="am-node-title" x="730" y="41" text-anchor="middle" dominant-baseline="central">通道 C：离线反思提炼</text>
+    <text class="am-node-sub" x="730" y="63" text-anchor="middle" dominant-baseline="central">后台异步扫描 SessionLog 候选</text>
+  </g>
+
+  <!-- 核心汇聚：统一沉淀治理关卡 -->
+  <g class="am-node am-node--rect am-node--hi">
+    <rect class="am-node-shape" x="212" y="176" width="456" height="68" rx="3"/>
+    <text class="am-node-title" x="440" y="199" text-anchor="middle" dominant-baseline="central">统一沉淀治理关卡（落盘前核心边界）</text>
+    <text class="am-node-sub" x="440" y="223" text-anchor="middle" dominant-baseline="central">Scope 作用域绑定 · 去噪防幻觉 · 冲突检测与溯源</text>
+  </g>
+
+  <!-- 决策菱形 -->
+  <g class="am-node am-node--diamond">
+    <polygon class="am-node-shape" points="440,280 554,310 440,340 326,310"/>
+    <text class="am-node-text" x="440" y="310" text-anchor="middle" dominant-baseline="central">准入与冲突判定?</text>
+  </g>
+
+  <!-- 状态处理动作（左 / 中） -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="416" width="252" height="36" rx="3"/>
+    <text class="am-node-text" x="150" y="434" text-anchor="middle" dominant-baseline="central">新增写入 → active</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="314" y="416" width="252" height="36" rx="3"/>
+    <text class="am-node-text" x="440" y="434" text-anchor="middle" dominant-baseline="central">冲突替代 → 旧标 superseded</text>
+  </g>
+
+  <!-- 底部持久化存储与异常阻断 -->
+  <g class="am-node am-node--rect">
+    <rect class="am-node-shape" x="24" y="506" width="542" height="68" rx="3"/>
+    <text class="am-node-title" x="295" y="529" text-anchor="middle" dominant-baseline="central">持久化落盘：MEMORY.md / 结构化库 / 向量库</text>
+    <text class="am-node-sub" x="295" y="553" text-anchor="middle" dominant-baseline="central">单次任务锁定不可变快照 · 更新仅在下一次任务启动时生效</text>
+  </g>
+
+  <g class="am-node am-node--rect">
+    <rect class="am-note" x="604" y="506" width="252" height="68" rx="3"/>
+    <text class="am-note-text" x="730" y="529" text-anchor="middle" dominant-baseline="central">拦截丢弃 → 拒绝落盘</text>
+    <text class="am-note-sub" x="730" y="553" text-anchor="middle" dominant-baseline="central">不污染记忆库 · 返拒写回执或丢弃</text>
+  </g>
+</g>
+
+<!-- 底部补充说明 -->
+<text class="am-footnote" x="440" y="600" text-anchor="middle">注：普通对话中口头回复“记住了”只追加进 SessionLog，不会写入记忆文件；沉淀 Memory 绝不篡改已发生的历史记录。</text>
 </svg>
